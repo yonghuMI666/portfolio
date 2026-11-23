@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十一次作业 · 智能体对比与界面伦理判断</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --bg: #0d1418;
+        --bg-2: #132029;
+        --panel: rgba(255,255,255,0.05);
+        --panel-2: rgba(255,255,255,0.035);
+        --line: rgba(255,255,255,0.13);
+        --accent: #5eead4;
+        --accent-2: #fbbf24;
+        --danger: #fb7185;
+        --ink: #eef4f4;
+        --muted: rgba(238,244,244,0.66);
+    }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        background:
+            radial-gradient(1200px 600px at 80% -10%, rgba(94,234,212,0.10), transparent 60%),
+            radial-gradient(900px 500px at -10% 30%, rgba(251,191,36,0.06), transparent 60%),
+            linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        line-height: 1.78;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 56px 40px 90px; }
+
+    .back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 20px; border-radius: 999px; text-decoration: none;
+        border: 1px solid var(--line); background: var(--panel);
+        color: var(--muted); font-size: 13.5px; transition: .25s;
+    }
+    .back:hover { color: var(--ink); border-color: var(--accent); background: rgba(94,234,212,.10); }
+
+    header { padding: 56px 0 56px; border-bottom: 1px solid var(--line); margin-bottom: 58px; }
+    .kicker { font-size: 12px; letter-spacing: 5px; color: var(--accent); font-weight: 700; margin-bottom: 22px; }
+    h1 { font-size: 52px; font-weight: 900; letter-spacing: 1px; line-height: 1.18; margin-bottom: 22px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 18px; color: var(--muted); max-width: 840px; margin-bottom: 26px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .facts span {
+        font-size: 12.5px; padding: 6px 15px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--line); color: var(--muted);
+        letter-spacing: .4px;
+    }
+    .facts .hot { color: var(--accent-2); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.08); font-weight: 700; }
+
+    section { margin-bottom: 72px; }
+    .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 26px; }
+    .sec-num { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+    .sec-head h2 { font-size: 27px; font-weight: 800; letter-spacing: .5px; }
+    .sec-head .en { font-size: 12px; letter-spacing: 3px; color: rgba(238,244,244,0.3); text-transform: uppercase; margin-left: auto; font-weight: 600; }
+
+    .lead-box {
+        padding: 28px 32px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(94,234,212,.09), rgba(255,255,255,.025));
+        border: 1px solid rgba(94,234,212,.26);
+        margin-bottom: 26px;
+    }
+    .lead-box p { font-size: 15px; color: rgba(238,244,244,.85); margin-bottom: 10px; }
+    .lead-box p:last-child { margin-bottom: 0; }
+    .lead-box strong { color: var(--accent); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mini { padding: 22px 22px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+    .mini h4 { font-size: 14.5px; color: var(--accent); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+    .mini p { font-size: 13.5px; color: var(--muted); line-height: 1.85; }
+    .mini .tag { font-size: 11px; color: var(--accent-2); letter-spacing: 1px; display: block; margin-bottom: 6px; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; background: rgba(255,255,255,.025); }
+    th, td { padding: 14px 16px; text-align: left; vertical-align: top; font-size: 13.2px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; letter-spacing: 1px; color: var(--accent); background: rgba(94,234,212,.06); font-weight: 700; white-space: nowrap; }
+    td { color: rgba(238,244,244,.78); line-height: 1.75; }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: #fff; }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warn { color: var(--accent-2); font-weight: 700; }
+
+    .prompt-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); margin-bottom: 26px; }
+    .prompt-head {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        padding: 20px 26px; border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(94,234,212,.07), transparent);
+    }
+    .prompt-head .pill {
+        font-size: 11.5px; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px;
+        border: 1px solid rgba(94,234,212,.4); color: var(--accent); background: rgba(94,234,212,.08);
+        white-space: nowrap;
+    }
+    .prompt-head h3 { font-size: 20px; font-weight: 700; }
+    .prompt-head .sub { font-size: 12.5px; color: var(--muted); margin-left: auto; letter-spacing: .5px; }
+    .prompt-text { padding: 24px 26px; }
+    .prompt-text .label { font-size: 11.5px; letter-spacing: 2px; color: var(--accent-2); font-weight: 700; margin-bottom: 8px; }
+    .prompt-text code {
+        display: block; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+        line-height: 1.75; color: #d7e7e4; background: rgba(0,0,0,.28);
+        border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+        padding: 14px 15px; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word;
+    }
+    .prompt-text .cn { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .prompt-text .cn strong { color: var(--ink); }
+    .prompt-text ul { padding-left: 18px; }
+    .prompt-text li { font-size: 13.5px; color: rgba(238,244,244,.8); margin-bottom: 6px; }
+    .prompt-text li strong { color: var(--accent); }
+
+    .meta-strip {
+        display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 16px 20px;
+        border-radius: 10px; border: 1px dashed rgba(94,234,212,.3);
+        background: rgba(94,234,212,.04); margin-bottom: 26px;
+        font-size: 12.5px; color: var(--muted);
+    }
+    .meta-strip b { color: var(--ink); font-weight: 600; }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .miti { padding: 26px 28px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+    .miti h3 { font-size: 18px; margin-bottom: 14px; color: var(--accent); }
+    .miti p { font-size: 13.8px; color: var(--muted); margin-bottom: 10px; }
+    .miti strong { color: var(--ink); }
+
+    .shot-card {
+        border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+        background: #0a1114; margin-bottom: 26px;
+    }
+    .shot-card img { width: 100%; display: block; cursor: zoom-in; }
+    .shot-card.portrait { max-width: 760px; margin-left: auto; margin-right: auto; }
+    .shot-cap {
+        padding: 16px 22px; font-size: 13px; color: var(--muted);
+        border-top: 1px solid var(--line); background: var(--panel-2);
+    }
+    .shot-cap b { color: var(--accent); }
+
+    .boundary {
+        padding: 30px 34px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(251,191,36,.08), rgba(255,255,255,.02));
+        border: 1px solid rgba(251,191,36,.26);
+    }
+    .boundary h3 { font-size: 19px; margin-bottom: 16px; color: #ffd88a; }
+    .boundary ul { padding-left: 20px; }
+    .boundary li { font-size: 14px; color: rgba(238,244,244,.8); margin-bottom: 10px; }
+    .boundary strong { color: #ffe3a3; }
+
+    .score-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+    .score {
+        flex: 1 1 200px; padding: 20px 24px; border-radius: 12px;
+        background: var(--panel); border: 1px solid var(--line);
+    }
+    .score .n { font-size: 34px; font-weight: 900; color: var(--accent); line-height: 1.2; }
+    .score .n small { font-size: 15px; color: var(--muted); font-weight: 600; }
+    .score .l { font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+
+    footer {
+        text-align: center; font-size: 12.5px; color: rgba(238,244,244,.35);
+        letter-spacing: 1.2px; line-height: 2; border-top: 1px solid var(--line); padding-top: 40px;
+    }
+
+    .lightbox {
+        position: fixed; inset: 0; background: rgba(5,8,10,.96); z-index: 100;
+        display: none; align-items: center; justify-content: center; padding: 40px; cursor: zoom-out;
+    }
+    .lightbox.on { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+
+    @media (max-width: 760px) {
+        .wrap { padding: 30px 20px 60px; }
+        h1 { font-size: 33px; }
+        .lede { font-size: 16px; }
+        header { padding: 30px 0 40px; margin-bottom: 40px; }
+        .sec-head { flex-wrap: wrap; gap: 8px; }
+        .sec-head .en { display: none; }
+        .lead-box, .boundary { padding: 22px 20px; }
+        .prompt-head, .prompt-text, .miti { padding-left: 20px; padding-right: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <a href="./index.html" class="back">← 返回作品集</a>
+
+    <header>
+        <div class="kicker">HOMEWORK 11 · 第十一次作业</div>
+        <h1>一个任务，两种智能体<br><em>智能体对比</em>与界面伦理判断</h1>
+        <p class="lede">同一个任务——「体育教育专业要学哪些内容，按难易程度排序」——分别交给「会自己规划」的智能体和「一问一答」的助手各跑一遍，记录两者的差别；再完成豆包「界面场景伦理问题判断」小测，检验自己对自动化偏见、拟人化与操作性设计的识别能力。</p>
+        <div class="facts">
+            <span class="hot">平台得分 100 / 100</span>
+            <span>第 11 次作业</span>
+            <span>AIC2026 · 作业 2 智能体对比</span>
+            <span>两件成品 · 各 20 分</span>
+            <span>伦理小测 5 / 5</span>
+            <span>2026-11-23</span>
+        </div>
+    </header>
+
+    <!-- 00 任务与评分 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">00</span>
+            <h2>任务说明与评分规则</h2>
+            <span class="en">Brief &amp; Rubric</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>结论先行：</strong>两件成品拿满 40 分，平台显示总分 <strong>100 / 100</strong>。真正的差别不在「答案对不对」，而在<strong>谁来决定下一步</strong>：会规划的智能体自己拆任务、自己排序、直接交付结构化 md；一问一答的助手必须由我一步步喂问题，结构是我给的。</p>
+            <p><strong>两个成品：</strong>A 交给「会自己规划」的智能体跑一遍；B 同一个任务、同样的输入，交给「一问一答」的助手。</p>
+        </div>
+
+        <div class="score-row">
+            <div class="score"><div class="n">100<small> / 100</small></div><div class="l">平台总分（自评 80 + 互评 20）</div></div>
+            <div class="score"><div class="n">20<small> + 20</small></div><div class="l">成品 A / 成品 B 各 20 分</div></div>
+            <div class="score"><div class="n">5<small> / 5</small></div><div class="l">界面场景伦理问题判断</div></div>
+        </div>
+
+        <div class="grid-3">
+            <div class="mini">
+                <span class="tag">PLATFORM</span>
+                <h4>提交平台</h4>
+                <p>AIC2026 课程作业平台，作业 2「智能体对比」。四份作业（工具对比 / 智能体对比 / MCP 测评 / Skill 测评）各有独立截止，互不影响。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">TASK</span>
+                <h4>统一任务</h4>
+                <p>「体育教育专业要学哪些内容，按他们的难易程度排个序。」A、B 两件成品使用完全相同的任务描述与输入材料。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">RULE</span>
+                <h4>评分方式</h4>
+                <p>二八开：80 分由自己按四个框打分，20 分来自两位同学互评，合计 100。截止前提交按满分计，逾期折算 60 封顶。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 01 成品A -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>成品 A · 会自己规划的智能体</h2>
+            <span class="en">Agent · Plan First</span>
+        </div>
+
+        <div class="prompt-card">
+            <div class="prompt-head">
+                <span class="pill">成品 A</span>
+                <h3>只给任务和外脑文件，不给步骤</h3>
+                <span class="sub">得分 20 / 20</span>
+            </div>
+            <div class="prompt-text">
+                <div class="label">任务原文</div>
+                <code>体育教育专业要学哪些内容，按他们的难易程度排个序</code>
+                <div class="label">输入（外脑）</div>
+                <code>智能体对比体育教育专业学习内容与难易排序.md</code>
+                <p class="cn">平台支持把 <strong>图片 / 音乐 / 视频 / PDF / Word / MD</strong> 作为外脑材料上传（单个不超过 25MB），我把参考 md 一并传进去，剩下不再补任何指令。</p>
+                <div class="label">它自己做了什么</div>
+                <ul>
+                    <li><strong>拆任务：</strong>先把「要学什么」拆成课程门类，再拆到单门课程，最后才处理「排序」。</li>
+                    <li><strong>定标准：</strong>自建难度依据——先修依赖、理论抽象度、身体技能门槛、考核方式。</li>
+                    <li><strong>产出结构化结果：</strong>直接给出一份可复核的 md，而不是聊天式的一段话。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>层次</th><th>典型内容</th><th>难度判断依据</th><th>相对难度</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>通识与公共课</strong></td><td>思政、外语、计算机基础、大学语文</td><td>记忆与通过性考核为主，先修依赖少</td><td class="ok">较低</td></tr>
+                    <tr><td><strong>学科基础</strong></td><td>运动解剖学、运动生理学、体育心理学、教育学</td><td>概念体系抽象，需实验与图谱记忆，是后续课程的先修</td><td class="warn">较高</td></tr>
+                    <tr><td><strong>专业核心</strong></td><td>学校体育学、体育教学论、运动训练学、体育保健学</td><td>理论 + 教学设计，要求把知识转成课堂方案</td><td class="warn">较高</td></tr>
+                    <tr><td><strong>专业技能</strong></td><td>田径、体操、篮球、足球、排球、武术、游泳</td><td>身体技能门槛高，靠长期练习形成动作定型</td><td class="warn">高（技能型）</td></tr>
+                    <tr><td><strong>实践环节</strong></td><td>教育见习、教育实习、毕业论文（设计）</td><td>综合运用，评价标准多主体、不可控因素多</td><td class="warn">最高</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 02 成品B -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>成品 B · 一问一答的助手</h2>
+            <span class="en">Assistant · Q&amp;A</span>
+        </div>
+
+        <div class="prompt-card">
+            <div class="prompt-head">
+                <span class="pill">成品 B</span>
+                <h3>同一任务、同样输入，靠逐轮提问补齐</h3>
+                <span class="sub">得分 20 / 20</span>
+            </div>
+            <div class="prompt-text">
+                <div class="label">任务原文</div>
+                <code>体育教育要学习哪些内容，在逐步提问每个学科难度如何</code>
+                <p class="cn">助手不会主动规划，只会回答当前这一问。于是由我按 <strong>公共课 → 学科基础 → 专业核心 → 技能课 → 实践环节</strong> 的顺序逐轮追问「这门课难在哪、难度如何」，再把零散回答自己汇总成表。</p>
+                <div class="label">观察到的差别</div>
+                <ul>
+                    <li><strong>结构由人给：</strong>分类框架不是它拆的，是我在提问里预设的。</li>
+                    <li><strong>口径会漂移：</strong>每轮独立判断，前后「难/易」的尺子需要自己校准。</li>
+                    <li><strong>结果需二次加工：</strong>答案分散在多轮对话里，必须自己整理才能交。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 对比 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>A / B 对比：差别在哪</h2>
+            <span class="en">Comparison</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>对比维度</th><th>成品 A · 会自己规划</th><th>成品 B · 一问一答</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>任务拆解</strong></td><td class="ok">自主拆成门类 → 课程 → 难度标准</td><td>不拆，等我提问</td></tr>
+                    <tr><td><strong>交互轮次</strong></td><td>1 轮即可（任务 + 外脑文件）</td><td>多轮逐步追问</td></tr>
+                    <tr><td><strong>输出形态</strong></td><td class="ok">结构化 md，可直接作为交付物</td><td>对话式回答，需自行汇总</td></tr>
+                    <tr><td><strong>排序标准</strong></td><td>自建标准并写明依据</td><td>逐题独立判断，标准可能前后不一</td></tr>
+                    <tr><td><strong>可复现性</strong></td><td class="ok">外脑文件固定，结果稳定可复核</td><td>依赖我的提问顺序，换个人问结果就变</td></tr>
+                    <tr><td><strong>适用场景</strong></td><td>一次性交付结构化成果</td><td>边想边问、单点澄清</td></tr>
+                    <tr><td><strong>主要风险</strong></td><td class="warn">自建标准不透明，需要人工核对</td><td class="warn">结构性偏差由提问者引入，容易漏项</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 04 界面伦理 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>界面场景伦理问题判断</h2>
+            <span class="en">UI Ethics Quiz</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>结果：</strong>5 道题全部答对（A / B / C / C / D），豆包批改后提示「全部答对啦」。这组题把<strong>自动化偏见、拟人化、操作性设计</strong>三类问题放在同一把尺子上，要求判断某个界面设计到底属于哪一类，或者根本不属于这三类。</p>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>界面场景</th><th>判断</th><th>答案</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>算法基于用户标签差异化、不公平地分配信息资源</td><td><strong>自动化偏见</strong></td><td class="ok">A ✓</td></tr>
+                    <tr><td>2</td><td>塑造「专属知心伙伴」的人格形象，建立情感联结</td><td><strong>拟人化</strong></td><td class="ok">B ✓</td></tr>
+                    <tr><td>3</td><td>用视觉权重把用户往「留下」引导，阻碍退出</td><td><strong>操作性设计</strong></td><td class="ok">C ✓</td></tr>
+                    <tr><td>4</td><td>弹窗关闭按钮做得极小、配色与背景融合，很难发现关闭入口</td><td><strong>操作性设计</strong></td><td class="ok">C ✓</td></tr>
+                    <tr><td>5</td><td>AI 助手客观罗列出行方案，不带情感话术、不做偏向性推荐</td><td>中立展示，无偏向 / 拟人 / 诱导</td><td class="ok">D ✓</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid-3" style="margin-top:20px;">
+            <div class="mini">
+                <h4>自动化偏见</h4>
+                <p>系统按标签分配资源、给出差异化结果，用户容易默认「算法说的就是公平的」，不再追问依据。</p>
+            </div>
+            <div class="mini">
+                <h4>拟人化</h4>
+                <p>给产品装上人格与情绪，让用户把它当朋友，从而降低对错误与商业动机的警惕。</p>
+            </div>
+            <div class="mini">
+                <h4>操作性设计</h4>
+                <p>界面用视觉权重、隐藏入口等方式把用户推向某个动作，退出成本被刻意抬高。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05 凭证 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>完成凭证</h2>
+            <span class="en">Evidence</span>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-11/agent-compare.jpg" alt="AIC2026 作业2 智能体对比 · 平台得分 100/100" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>凭证一 · AIC2026 作业 2「智能体对比」：</b>平台显示 <b>100 / 100</b>，成品 A（会自己规划的智能体）与成品 B（一问一答的助手）各 20 分，外脑文件「智能体对比体育教育专业学习内容与难易排序.md」已随附件上传。</div>
+        </div>
+
+        <div class="shot-card portrait">
+            <img src="./assets/homework-11/ui-ethics-quiz.jpg" alt="豆包 界面场景伦理问题判断 · 5 题全部答对" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>凭证二 · 豆包「界面场景伦理问题判断」：</b>提交 A / B / C / C / D，批改结果逐题标记正确，并提示「全部答对啦」。</div>
+        </div>
+    </section>
+
+    <!-- 06 收获与边界 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">06</span>
+            <h2>收获与使用边界</h2>
+            <span class="en">Takeaways</span>
+        </div>
+
+        <div class="two-col" style="margin-bottom:24px;">
+            <div class="miti">
+                <h3>关于智能体对比</h3>
+                <p><strong>规划能力体现在「拆」而不是「答」。</strong>同一个任务，A 交付的是带分类和排序依据的 md，B 交付的是一堆正确的碎片，结构成本转移给了我。</p>
+                <p><strong>外脑文件决定了结果的下限。</strong>输入同一份 md，两边的知识点才可比；否则差异会混进「资料不同」这个变量里。</p>
+            </div>
+            <div class="miti">
+                <h3>关于界面伦理</h3>
+                <p><strong>三类问题可以区分开。</strong>自动化偏见是「分配不公」，拟人化是「情感替代信任」，操作性设计是「界面逼你做某个动作」。</p>
+                <p><strong>区分的关键是看动机和结果，而不是看外观。</strong>同样是「贴心的界面」，有的只是好用，有的是在提高退出成本。</p>
+            </div>
+        </div>
+
+        <div class="boundary">
+            <h3>这份作业不能说明什么</h3>
+            <ul>
+                <li>一次任务、一组输入<strong>不足以评价两个产品的整体能力</strong>，只反映这一场景下的交互差异。</li>
+                <li>平台 100 分包含 <strong>80 分自评 + 20 分互评</strong>，不等于外部独立评测结论。</li>
+                <li>伦理小测是<strong>五道选择题</strong>，答对说明能按定义归类，不代表能在真实产品里完成完整的伦理评估。</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer>
+        第十一次作业 · 智能体对比与界面伦理判断<br>
+        AIC2026 作业平台 · 豆包 · 2026-11-23
+    </footer>
+
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')">
+    <img src="" alt="放大预览">
+</div>
+
+<script>
+    function openLightbox(src) {
+        var box = document.getElementById('lightbox');
+        box.querySelector('img').src = src;
+        box.classList.add('on');
+    }
+</script>
+
+</body>
+</html>
