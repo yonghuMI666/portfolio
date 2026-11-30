@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十二次作业 · MCP 测评</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --bg: #0b1220;
+        --bg-2: #111d2e;
+        --panel: rgba(255,255,255,0.05);
+        --panel-2: rgba(255,255,255,0.035);
+        --line: rgba(255,255,255,0.13);
+        --accent: #38bdf8;
+        --accent-2: #c084fc;
+        --danger: #fb7185;
+        --ink: #edf3f8;
+        --muted: rgba(237,243,248,0.66);
+    }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        background:
+            radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,0.12), transparent 60%),
+            radial-gradient(900px 500px at -10% 30%, rgba(192,132,252,0.08), transparent 60%),
+            linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        line-height: 1.78;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 56px 40px 90px; }
+
+    .back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 20px; border-radius: 999px; text-decoration: none;
+        border: 1px solid var(--line); background: var(--panel);
+        color: var(--muted); font-size: 13.5px; transition: .25s;
+    }
+    .back:hover { color: var(--ink); border-color: var(--accent); background: rgba(56,189,248,.10); }
+
+    header { padding: 56px 0 56px; border-bottom: 1px solid var(--line); margin-bottom: 58px; }
+    .kicker { font-size: 12px; letter-spacing: 5px; color: var(--accent); font-weight: 700; margin-bottom: 22px; }
+    h1 { font-size: 50px; font-weight: 900; letter-spacing: 1px; line-height: 1.18; margin-bottom: 22px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 18px; color: var(--muted); max-width: 860px; margin-bottom: 26px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .facts span {
+        font-size: 12.5px; padding: 6px 15px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--line); color: var(--muted);
+        letter-spacing: .4px;
+    }
+    .facts .hot { color: var(--accent-2); border-color: rgba(192,132,252,.4); background: rgba(192,132,252,.10); font-weight: 700; }
+
+    section { margin-bottom: 72px; }
+    .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 26px; }
+    .sec-num { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+    .sec-head h2 { font-size: 27px; font-weight: 800; letter-spacing: .5px; }
+    .sec-head .en { font-size: 12px; letter-spacing: 3px; color: rgba(237,243,248,0.3); text-transform: uppercase; margin-left: auto; font-weight: 600; }
+
+    .lead-box {
+        padding: 28px 32px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(56,189,248,.10), rgba(255,255,255,.025));
+        border: 1px solid rgba(56,189,248,.26);
+        margin-bottom: 26px;
+    }
+    .lead-box p { font-size: 15px; color: rgba(237,243,248,.85); margin-bottom: 10px; }
+    .lead-box p:last-child { margin-bottom: 0; }
+    .lead-box strong { color: var(--accent); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mini { padding: 22px 22px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+    .mini h4 { font-size: 14.5px; color: var(--accent); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+    .mini p { font-size: 13.5px; color: var(--muted); line-height: 1.85; }
+    .mini .tag { font-size: 11px; color: var(--accent-2); letter-spacing: 1px; display: block; margin-bottom: 6px; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; background: rgba(255,255,255,.025); }
+    th, td { padding: 14px 16px; text-align: left; vertical-align: top; font-size: 13.2px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; letter-spacing: 1px; color: var(--accent); background: rgba(56,189,248,.06); font-weight: 700; white-space: nowrap; }
+    td { color: rgba(237,243,248,.78); line-height: 1.75; }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: #fff; }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warn { color: #fcd34d; font-weight: 700; }
+
+    .prompt-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); margin-bottom: 26px; }
+    .prompt-head {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        padding: 20px 26px; border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(56,189,248,.08), transparent);
+    }
+    .prompt-head .pill {
+        font-size: 11.5px; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px;
+        border: 1px solid rgba(56,189,248,.4); color: var(--accent); background: rgba(56,189,248,.08);
+        white-space: nowrap;
+    }
+    .prompt-head h3 { font-size: 20px; font-weight: 700; }
+    .prompt-head .sub { font-size: 12.5px; color: var(--muted); margin-left: auto; letter-spacing: .5px; }
+    .prompt-text { padding: 24px 26px; }
+    .prompt-text .label { font-size: 11.5px; letter-spacing: 2px; color: var(--accent-2); font-weight: 700; margin-bottom: 8px; }
+    .prompt-text code {
+        display: block; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+        line-height: 1.75; color: #d6e6f2; background: rgba(0,0,0,.30);
+        border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+        padding: 14px 15px; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word;
+    }
+    .prompt-text .cn { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .prompt-text .cn strong { color: var(--ink); }
+    .prompt-text ul { padding-left: 18px; }
+    .prompt-text li { font-size: 13.5px; color: rgba(237,243,248,.8); margin-bottom: 6px; }
+    .prompt-text li strong { color: var(--accent); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .miti { padding: 26px 28px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+    .miti h3 { font-size: 18px; margin-bottom: 14px; color: var(--accent); }
+    .miti p { font-size: 13.8px; color: var(--muted); margin-bottom: 10px; }
+    .miti strong { color: var(--ink); }
+
+    .shot-card {
+        border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+        background: #080e17; margin-bottom: 26px;
+    }
+    .shot-card img { width: 100%; display: block; cursor: zoom-in; }
+    .shot-cap {
+        padding: 16px 22px; font-size: 13px; color: var(--muted);
+        border-top: 1px solid var(--line); background: var(--panel-2);
+    }
+    .shot-cap b { color: var(--accent); }
+
+    .boundary {
+        padding: 30px 34px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(192,132,252,.09), rgba(255,255,255,.02));
+        border: 1px solid rgba(192,132,252,.26);
+    }
+    .boundary h3 { font-size: 19px; margin-bottom: 16px; color: #ddc4ff; }
+    .boundary ul { padding-left: 20px; }
+    .boundary li { font-size: 14px; color: rgba(237,243,248,.8); margin-bottom: 10px; }
+    .boundary strong { color: #ead6ff; }
+
+    .score-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+    .score {
+        flex: 1 1 200px; padding: 20px 24px; border-radius: 12px;
+        background: var(--panel); border: 1px solid var(--line);
+    }
+    .score .n { font-size: 34px; font-weight: 900; color: var(--accent); line-height: 1.2; }
+    .score .n small { font-size: 15px; color: var(--muted); font-weight: 600; }
+    .score .l { font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+
+    footer {
+        text-align: center; font-size: 12.5px; color: rgba(237,243,248,.35);
+        letter-spacing: 1.2px; line-height: 2; border-top: 1px solid var(--line); padding-top: 40px;
+    }
+
+    .lightbox {
+        position: fixed; inset: 0; background: rgba(5,8,10,.96); z-index: 100;
+        display: none; align-items: center; justify-content: center; padding: 40px; cursor: zoom-out;
+    }
+    .lightbox.on { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+
+    @media (max-width: 760px) {
+        .wrap { padding: 30px 20px 60px; }
+        h1 { font-size: 32px; }
+        .lede { font-size: 16px; }
+        header { padding: 30px 0 40px; margin-bottom: 40px; }
+        .sec-head { flex-wrap: wrap; gap: 8px; }
+        .sec-head .en { display: none; }
+        .lead-box, .boundary { padding: 22px 20px; }
+        .prompt-head, .prompt-text, .miti { padding-left: 20px; padding-right: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <a href="./index.html" class="back">← 返回作品集</a>
+
+    <header>
+        <div class="kicker">HOMEWORK 12 · 第十二次作业</div>
+        <h1>给 AI 接上外部能力<br><em>MCP 测评</em>：接上地图服务前后</h1>
+        <p class="lede">作业 3「MCP 测评」。成品 A 先留下接入证据：在豆包 PC 端的 <strong>mcp_config.json</strong> 里添加地图 MCP 服务（<strong>npx -y @modelcontextprotocol/server-maps</strong>），并记录「接之前做不到的那次提问」；成品 B 在接上同一个 MCP 之后，把同一个问题再问一次——查浙江大学紫金港校区到西湖景区的最短路径与实时路况，看回答到底变了多少。</p>
+        <div class="facts">
+            <span class="hot">平台得分 100 / 100</span>
+            <span>第 12 次作业</span>
+            <span>AIC2026 · 作业 3 MCP 测评</span>
+            <span>两件成品 · 各 20 分</span>
+            <span>自评 80 + 互评 20</span>
+            <span>2026-11-30</span>
+        </div>
+    </header>
+
+    <!-- 00 任务与评分 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">00</span>
+            <h2>任务说明与评分规则</h2>
+            <span class="en">Brief &amp; Rubric</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>结论先行：</strong>两件成品共 40 分，平台显示总分 <strong>100 / 100</strong>，截止时间 <strong>2026-12-01 14:15</strong>。这一节真正测的不是「模型聪不聪明」，而是<strong>有没有给模型接上外部工具</strong>：接上之前，路线和路况只能靠嘴说；接上之后，答案里才有可核对的数据。</p>
+            <p><strong>两个成品：</strong>A 是「接入 MCP 之前」的配置证据 + 那次做不到的提问；B 是「接上同一个 MCP 之后」，同一个问题再跑一次。</p>
+        </div>
+
+        <div class="score-row">
+            <div class="score"><div class="n">100<small> / 100</small></div><div class="l">平台总分（自评 80 + 互评 20）</div></div>
+            <div class="score"><div class="n">20<small> + 20</small></div><div class="l">成品 A / 成品 B 各 20 分</div></div>
+            <div class="score"><div class="n">40<small> / 40</small></div><div class="l">两件成品得分合计</div></div>
+        </div>
+
+        <div class="grid-3">
+            <div class="mini">
+                <span class="tag">PLATFORM</span>
+                <h4>提交平台</h4>
+                <p>AIC2026 课程作业平台，作业 3「MCP 测评」。填法和作业 1 完全一样：4 个框填满 = 80 分，再评两位同学 +20 分，满分 100。四份作业各有独立截止，互不影响。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">SETUP</span>
+                <h4>接入方式</h4>
+                <p>在豆包 PC 端找到 MCP 配置文件 <strong>mcp_config.json</strong>，添加地图 MCP 服务：启动命令 <strong>npx -y @modelcontextprotocol/server-maps</strong>，填好入参并保存，重启客户端即完成接入。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">RULE</span>
+                <h4>评分方式</h4>
+                <p>二八开：80 分自评四个框，20 分来自两位同学互评。截止前提交按满分计，逾期提交按补交记 60 分封顶。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 01 成品A -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>成品 A · 接入 MCP 之前</h2>
+            <span class="en">Before · Config Evidence</span>
+        </div>
+
+        <div class="prompt-card">
+            <div class="prompt-head">
+                <span class="pill">成品 A</span>
+                <h3>先留配置截图，再问一次「它做不到」的问题</h3>
+                <span class="sub">得分 20 / 20</span>
+            </div>
+            <div class="prompt-text">
+                <div class="label">配置文件 · 豆包 PC 端 mcp_config.json</div>
+                <code>{
+  "mcpServers": {
+    "maps": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-maps"]
+    }
+  }
+}</code>
+                <div class="label">接入步骤</div>
+                <ul>
+                    <li><strong>找配置：</strong>打开豆包 PC 端的 MCP 配置文件 <strong>mcp_config.json</strong>，这是客户端读取 MCP 服务的入口。</li>
+                    <li><strong>加服务：</strong>在配置文件里添加地图 MCP 服务，启动命令为 <strong>npx -y @modelcontextprotocol/server-maps</strong>。</li>
+                    <li><strong>填入参：</strong>按服务要求补齐入参（运行时需要的参数），保存配置并重启客户端。</li>
+                    <li><strong>留证据：</strong>把配置文件和接入界面截下来，作为成品 A 的前半部分。</li>
+                </ul>
+                <div class="label">接之前做不到的提问</div>
+                <code>查询浙江大学紫金港校区到西湖景区，距离最短路径以及当前各路段拥堵情况</code>
+                <p class="cn">没有这个 MCP 时，模型没有实时路况与路径规划的数据通道，只能给出<strong>「建议你打开地图 App」这类通用建议</strong>，或者凭常识编一条看起来像真的路线——这正是要记录下来的「做不到」。</p>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="mini">
+                <h4>它缺的不是知识</h4>
+                <p>校区和景区的位置它都知道，缺的是「此刻这条路堵不堵」这种只在外部服务里存在的数据。</p>
+            </div>
+            <div class="mini">
+                <h4>MCP 补的是通道</h4>
+                <p>MCP（模型上下文协议）把外部工具按统一格式挂到模型旁边，模型按需调用，而不是把数据提前塞进提示词。</p>
+            </div>
+            <div class="mini">
+                <h4>配置本身就是成果</h4>
+                <p>作业要求的「配置截图」把这些步骤固化成可复现的证据：谁都能照着这段 JSON 把同一个服务接回去。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 02 成品B -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>成品 B · 接上同一个 MCP 之后</h2>
+            <span class="en">After · Same Question</span>
+        </div>
+
+        <div class="prompt-card">
+            <div class="prompt-head">
+                <span class="pill">成品 B</span>
+                <h3>同一个问题，再跑一次</h3>
+                <span class="sub">得分 20 / 20</span>
+            </div>
+            <div class="prompt-text">
+                <div class="label">提问原文</div>
+                <code>查询浙江大学紫金港校区到西湖景区，距离最短路径以及当前各路段拥堵情况</code>
+                <p class="cn">接上地图 MCP 后，同一句话再问一次。区别不在措辞，而在<strong>它是先去取数据，再组织成回答</strong>——路线从哪里来、哪一段堵，都能对应到地图服务给出的结果。</p>
+                <div class="label">观察到什么变化</div>
+                <ul>
+                    <li><strong>先取数据再回答：</strong>调用地图服务拿到路径规划与实时路况，而不是先写结论再补理由。</li>
+                    <li><strong>答案可核对：</strong>路线、距离、拥堵路段能拿去地图里逐项比对，说错了立刻能发现。</li>
+                    <li><strong>口径更具体：</strong>从「可以打车或坐地铁」变成「走哪条路、哪一段慢」。</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03 前后对比 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>接入前 / 接入后：差别在哪</h2>
+            <span class="en">Before / After</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>对比维度</th><th>接入 MCP 之前</th><th>接上地图 MCP 之后</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>可用能力</strong></td><td>纯语言能力，没有外部数据入口</td><td class="ok">多了一个地图服务，可调用路径规划与路况</td></tr>
+                    <tr><td><strong>实时路况</strong></td><td>拿不到，只能说「请自行查看」</td><td class="ok">能取到各路段拥堵情况</td></tr>
+                    <tr><td><strong>路径规划</strong></td><td>只能给通用出行建议</td><td class="ok">给出具体路线与距离</td></tr>
+                    <tr><td><strong>回答形态</strong></td><td>方法与提醒</td><td class="ok">数据 + 路线 + 路况描述</td></tr>
+                    <tr><td><strong>可核对性</strong></td><td class="warn">无法验证，容易看着像真的</td><td>可对照地图复核</td></tr>
+                    <tr><td><strong>主要风险</strong></td><td class="warn">用常识编造细节</td><td class="warn">实时数据有延迟，仍需人工确认</td></tr>
+                    <tr><td><strong>配置成本</strong></td><td>零</td><td class="warn">改一份 JSON + 重启客户端，服务本身还要能跑起来</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 04 可交互成品 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>同一套能力下的另一件产出：可交互分析页</h2>
+            <span class="en">Interactive Artifact</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>这次测评里另存了一件成品：</strong>不再让 AI 用一段话汇报数据，而是<strong>直接交付一个可交互的页面</strong>——把杭州近十个冬季（2016/17 — 2025/26）的平均气温做成趋势报告：最暖冬季 <strong>8.83°C</strong>、最冷冬季 <strong>5.61°C</strong>、极端温差 <strong>3.22°C</strong>，附折线图与线性趋势 <strong>+0.64°C / 10 年</strong>；右侧是豆包画布里用同一组数据生成的交互图表。</p>
+            <p>这和前面的对比是同一件事的两面：<strong>工具接进来了，产出的形态也会跟着变</strong>——从「回答一句」变成「交付一个能点、能看、能复核的东西」。</p>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-12/mcp-weather-report.png" alt="杭州近十年冬季气温变化分析 HTML 页面与豆包画布图表" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>图一 · 杭州近十年冬季气温变化分析：</b>左侧是直接生成的 HTML 报告页（概览卡片 + 冬季平均气温折线图，标注最暖 8.83°C / 最冷 5.61°C / 趋势线），右侧是豆包画布中的交互图表（2016—2025 各冬季平均气温与趋势线）。</div>
+        </div>
+    </section>
+
+    <!-- 05 凭证 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>完成凭证</h2>
+            <span class="en">Evidence</span>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-12/mcp-assessment.png" alt="AIC2026 作业3 MCP 测评 · 平台得分 100/100" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>凭证 · AIC2026 作业 3「MCP 测评」：</b>平台显示 <b>100 / 100</b>。成品 A 记录了在豆包 PC 端 mcp_config.json 中添加地图 MCP 服务（启动命令 npx -y @modelcontextprotocol/server-maps）与入参配置；成品 B 记录接上同一服务后，查询浙江大学紫金港校区到西湖景区最短路径与各路段拥堵情况；两件成品各 20 分。</div>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-12/mcp-weather-report.png" alt="可交互分析产出 · 杭州近十年冬季气温变化" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>凭证 · 可交互产出：</b>同一套能力下直接交付的 HTML 分析页与豆包画布图表，用来对照「接上工具之后，交付物形态发生了什么变化」。</div>
+        </div>
+    </section>
+
+    <!-- 06 收获与边界 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">06</span>
+            <h2>收获与使用边界</h2>
+            <span class="en">Takeaways</span>
+        </div>
+
+        <div class="two-col" style="margin-bottom:24px;">
+            <div class="miti">
+                <h3>关于 MCP</h3>
+                <p><strong>MCP 解决的是「能不能拿到数据」，不是「会不会说」。</strong>接上地图服务前，模型对实时路况只能回避或编造；接上之后，同一句话的答案才落到可核对的路线上。</p>
+                <p><strong>它的成本写在配置里。</strong>一份 JSON、一条 npx 启动命令、一组入参——接入门槛不高，但服务跑不起来就什么效果都没有，这也是测评里必须留配置截图的原因。</p>
+            </div>
+            <div class="miti">
+                <h3>关于测评方法</h3>
+                <p><strong>前后对照要锁住变量。</strong>成品 A 和 B 用同一句话提问，只改「有没有接 MCP」这一个条件，差别才能归到 MCP 身上。</p>
+                <p><strong>两件成品各 20 分，加起来才说明问题。</strong>只交接入后的漂亮答案，无法证明是 MCP 带来的；只交配置截图，也看不到它对回答的实际影响。</p>
+            </div>
+        </div>
+
+        <div class="boundary">
+            <h3>这份测评不能说明什么</h3>
+            <ul>
+                <li>问题只有一条路线，<strong>不足以评价一个地图 MCP 服务的整体质量</strong>，只反映这一次调用是否顺利。</li>
+                <li>实时路况本身随时间变化，<strong>截图里的结论只对当时有效</strong>，不能当作长期数据使用。</li>
+                <li>平台 100 分包含 <strong>80 分自评 + 20 分互评</strong>，是课程内的评分，不等于外部独立评测。</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer>
+        第十二次作业 · MCP 测评<br>
+        AIC2026 作业平台 · 豆包 · 2026-11-30
+    </footer>
+
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')">
+    <img src="" alt="放大预览">
+</div>
+
+<script>
+    function openLightbox(src) {
+        var box = document.getElementById('lightbox');
+        box.querySelector('img').src = src;
+        box.classList.add('on');
+    }
+</script>
+
+</body>
+</html>
