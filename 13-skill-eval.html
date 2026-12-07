@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十三次作业 · Skill 测评</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --bg: #0b1220;
+        --bg-2: #111d2e;
+        --panel: rgba(255,255,255,0.05);
+        --panel-2: rgba(255,255,255,0.035);
+        --line: rgba(255,255,255,0.13);
+        --accent: #38bdf8;
+        --accent-2: #c084fc;
+        --danger: #fb7185;
+        --ink: #edf3f8;
+        --muted: rgba(237,243,248,0.66);
+    }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        background:
+            radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,0.12), transparent 60%),
+            radial-gradient(900px 500px at -10% 30%, rgba(192,132,252,0.08), transparent 60%),
+            linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        line-height: 1.78;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 56px 40px 90px; }
+
+    .back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 20px; border-radius: 999px; text-decoration: none;
+        border: 1px solid var(--line); background: var(--panel);
+        color: var(--muted); font-size: 13.5px; transition: .25s;
+    }
+    .back:hover { color: var(--ink); border-color: var(--accent); background: rgba(56,189,248,.10); }
+
+    header { padding: 56px 0 56px; border-bottom: 1px solid var(--line); margin-bottom: 58px; }
+    .kicker { font-size: 12px; letter-spacing: 5px; color: var(--accent); font-weight: 700; margin-bottom: 22px; }
+    h1 { font-size: 50px; font-weight: 900; letter-spacing: 1px; line-height: 1.18; margin-bottom: 22px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 18px; color: var(--muted); max-width: 860px; margin-bottom: 26px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .facts span {
+        font-size: 12.5px; padding: 6px 15px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--line); color: var(--muted);
+        letter-spacing: .4px;
+    }
+    .facts .hot { color: var(--accent-2); border-color: rgba(192,132,252,.4); background: rgba(192,132,252,.10); font-weight: 700; }
+
+    section { margin-bottom: 72px; }
+    .sec-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 26px; }
+    .sec-num { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+    .sec-head h2 { font-size: 27px; font-weight: 800; letter-spacing: .5px; }
+    .sec-head .en { font-size: 12px; letter-spacing: 3px; color: rgba(237,243,248,0.3); text-transform: uppercase; margin-left: auto; font-weight: 600; }
+
+    .lead-box {
+        padding: 28px 32px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(56,189,248,.10), rgba(255,255,255,.025));
+        border: 1px solid rgba(56,189,248,.26);
+        margin-bottom: 26px;
+    }
+    .lead-box p { font-size: 15px; color: rgba(237,243,248,.85); margin-bottom: 10px; }
+    .lead-box p:last-child { margin-bottom: 0; }
+    .lead-box strong { color: var(--accent); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .mini { padding: 22px 22px 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+    .mini h4 { font-size: 14.5px; color: var(--accent); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+    .mini p { font-size: 13.5px; color: var(--muted); line-height: 1.85; }
+    .mini .tag { font-size: 11px; color: var(--accent-2); letter-spacing: 1px; display: block; margin-bottom: 6px; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; background: rgba(255,255,255,.025); }
+    th, td { padding: 14px 16px; text-align: left; vertical-align: top; font-size: 13.2px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; letter-spacing: 1px; color: var(--accent); background: rgba(56,189,248,.06); font-weight: 700; white-space: nowrap; }
+    td { color: rgba(237,243,248,.78); line-height: 1.75; }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: #fff; }
+    .ok { color: var(--accent); font-weight: 700; }
+    .warn { color: #fcd34d; font-weight: 700; }
+
+    .prompt-card { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); margin-bottom: 26px; }
+    .prompt-head {
+        display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+        padding: 20px 26px; border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(56,189,248,.08), transparent);
+    }
+    .prompt-head .pill {
+        font-size: 11.5px; letter-spacing: 1px; padding: 4px 12px; border-radius: 999px;
+        border: 1px solid rgba(56,189,248,.4); color: var(--accent); background: rgba(56,189,248,.08);
+        white-space: nowrap;
+    }
+    .prompt-head h3 { font-size: 20px; font-weight: 700; }
+    .prompt-head .sub { font-size: 12.5px; color: var(--muted); margin-left: auto; letter-spacing: .5px; }
+    .prompt-text { padding: 24px 26px; }
+    .prompt-text .label { font-size: 11.5px; letter-spacing: 2px; color: var(--accent-2); font-weight: 700; margin-bottom: 8px; }
+    .prompt-text code {
+        display: block; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+        line-height: 1.75; color: #d6e6f2; background: rgba(0,0,0,.30);
+        border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+        padding: 14px 15px; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word;
+    }
+    .prompt-text .cn { font-size: 13.5px; color: var(--muted); margin-bottom: 12px; }
+    .prompt-text .cn strong { color: var(--ink); }
+    .prompt-text ul { padding-left: 18px; }
+    .prompt-text li { font-size: 13.5px; color: rgba(237,243,248,.8); margin-bottom: 6px; }
+    .prompt-text li strong { color: var(--accent); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .miti { padding: 26px 28px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+    .miti h3 { font-size: 18px; margin-bottom: 14px; color: var(--accent); }
+    .miti p { font-size: 13.8px; color: var(--muted); margin-bottom: 10px; }
+    .miti strong { color: var(--ink); }
+
+    .shot-card {
+        border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+        background: #080e17; margin-bottom: 26px;
+    }
+    .shot-card img { width: 100%; display: block; cursor: zoom-in; }
+    .shot-cap {
+        padding: 16px 22px; font-size: 13px; color: var(--muted);
+        border-top: 1px solid var(--line); background: var(--panel-2);
+    }
+    .shot-cap b { color: var(--accent); }
+
+    .phone-shot { max-width: 420px; margin: 0 auto 26px; }
+
+    .boundary {
+        padding: 30px 34px; border-radius: 14px;
+        background: linear-gradient(135deg, rgba(192,132,252,.09), rgba(255,255,255,.02));
+        border: 1px solid rgba(192,132,252,.26);
+    }
+    .boundary h3 { font-size: 19px; margin-bottom: 16px; color: #ddc4ff; }
+    .boundary ul { padding-left: 20px; }
+    .boundary li { font-size: 14px; color: rgba(237,243,248,.8); margin-bottom: 10px; }
+    .boundary strong { color: #ead6ff; }
+
+    .score-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; }
+    .score {
+        flex: 1 1 200px; padding: 20px 24px; border-radius: 12px;
+        background: var(--panel); border: 1px solid var(--line);
+    }
+    .score .n { font-size: 34px; font-weight: 900; color: var(--accent); line-height: 1.2; }
+    .score .n small { font-size: 15px; color: var(--muted); font-weight: 600; }
+    .score .l { font-size: 12.5px; color: var(--muted); letter-spacing: .5px; }
+
+    footer {
+        text-align: center; font-size: 12.5px; color: rgba(237,243,248,.35);
+        letter-spacing: 1.2px; line-height: 2; border-top: 1px solid var(--line); padding-top: 40px;
+    }
+
+    .lightbox {
+        position: fixed; inset: 0; background: rgba(5,8,10,.96); z-index: 100;
+        display: none; align-items: center; justify-content: center; padding: 40px; cursor: zoom-out;
+    }
+    .lightbox.on { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+
+    @media (max-width: 760px) {
+        .wrap { padding: 30px 20px 60px; }
+        h1 { font-size: 32px; }
+        .lede { font-size: 16px; }
+        header { padding: 30px 0 40px; margin-bottom: 40px; }
+        .sec-head { flex-wrap: wrap; gap: 8px; }
+        .sec-head .en { display: none; }
+        .lead-box, .boundary { padding: 22px 20px; }
+        .prompt-head, .prompt-text, .miti { padding-left: 20px; padding-right: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+    <a href="./index.html" class="back">← 返回作品集</a>
+
+    <header>
+        <div class="kicker">HOMEWORK 13 · 第十三次作业</div>
+        <h1>固定 Skill 与多智能体<br><em>Skill 测评</em>：同一个架构任务的两种跑法</h1>
+        <p class="lede">作业 4「Skill 测评」。同一个问题——<strong>「我们需要开发微信小程序，希望快速上线并获得用户，请为小程序设计一套架构」</strong>——先用固定 Skill 跑一次，得到一张五层架构图；再交给 <strong>MAS 协同调度团的 5 个智能体</strong>，看同一件事被拆成<strong>拆解、工具、执行、审核</strong>之后，产出和过程变成了什么样。</p>
+        <div class="facts">
+            <span class="hot">平台得分 100 / 100</span>
+            <span>第 13 次作业</span>
+            <span>AIC2026 · 作业 4 Skill 测评</span>
+            <span>两件成品 · 各 20 分</span>
+            <span>自评 80 + 互评 20</span>
+            <span>2026-12-07</span>
+        </div>
+    </header>
+
+    <!-- 00 任务与评分 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">00</span>
+            <h2>任务说明与评分规则</h2>
+            <span class="en">Brief &amp; Rubric</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>结论先行：</strong>两件成品共 40 分，平台显示总分 <strong>100 / 100</strong>。这一节测的不是「模型会不会写架构」，而是<strong>两种组织方式各自能交付什么</strong>：固定 Skill 把方法固化成一次可复现的产出；多智能体把任务拆开，让拆解、工具、执行、审核各有人负责。</p>
+            <p><strong>两个成品：</strong>A 是「用固定 Skill 跑一次」的产出；B 是「同一任务交给 MAS 协同调度团」的产出与分工记录。</p>
+        </div>
+
+        <div class="score-row">
+            <div class="score"><div class="n">100<small> / 100</small></div><div class="l">平台总分（自评 80 + 互评 20）</div></div>
+            <div class="score"><div class="n">20<small> + 20</small></div><div class="l">成品 A / 成品 B 各 20 分</div></div>
+            <div class="score"><div class="n">40<small> / 40</small></div><div class="l">两件成品得分合计</div></div>
+        </div>
+
+        <div class="grid-3">
+            <div class="mini">
+                <span class="tag">PLATFORM</span>
+                <h4>提交平台</h4>
+                <p>AIC2026 课程作业平台，作业 4「Skill 测评」。填满 4 个框 = 80 分，再评两位同学 +20 分，满分 100。四份作业各有独立截止，互不影响。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">SETUP</span>
+                <h4>固定 Skill</h4>
+                <p>把「怎么设计一套能快速上线的小程序架构」写进一个固定的 Skill，每次运行都按同一套方法输出：先分层，再填每层的能力清单。</p>
+            </div>
+            <div class="mini">
+                <span class="tag">RULE</span>
+                <h4>评分方式</h4>
+                <p>二八开：80 分自评四个框，20 分来自两位同学互评。截止前提交按满分计，逾期提交按补交记 60 分封顶。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 01 成品A -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>成品 A · 固定 Skill 跑一次的产出</h2>
+            <span class="en">Artifact A · Fixed Skill</span>
+        </div>
+
+        <div class="prompt-card">
+            <div class="prompt-head">
+                <span class="pill">成品 A</span>
+                <h3>一条提问 + 一个固定 Skill，产出五层架构图</h3>
+                <span class="sub">得分 20 / 20</span>
+            </div>
+            <div class="prompt-text">
+                <div class="label">提问原文</div>
+                <code>我们需要开发微信小程序，希望快速上线并获得用户，请为微信小程序开发工程师帮我们设计小程序架构。</code>
+                <p class="cn">固定 Skill 的作用是<strong>把「怎么回答」提前定好</strong>：不临场发挥，而是按同一套分层模板输出，所以同一句提问每次都能拿到结构一致的架构图。</p>
+                <div class="label">产出结构 · 五层</div>
+                <ul>
+                    <li><strong>入口层：</strong>扫码 / 搜索、分享卡片、公众号 / 社群、线下物料——用户从哪里进来。</li>
+                    <li><strong>小程序前端：</strong>页面与设计系统（路由、主题、骨架屏）、业务组件（列表、表单、卡片）、基础库（请求、登录、埋点）、状态与缓存（全局状态、缓存）。</li>
+                    <li><strong>BFF / 服务层：</strong>登录鉴权（code2session）、业务域 API（内容、订单、用户）、增长邀请（渠道、券、归因）、消息配置（订阅、Banner、开关）。</li>
+                    <li><strong>数据与基础设施：</strong>数据存储（MySQL / 文档库）、缓存（Redis）、静态资源（对象存储 + CDN）、可观测（日志、错误、漏斗）。</li>
+                    <li><strong>微信能力：</strong>微信支付（服务端签名）、订阅消息（召回触点）、内容安全（文本 / 图片检测）、客服与反馈（投诉入口）。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-13/miniprogram-architecture.png" alt="微信小程序架构（快速上线版）五层架构图" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>成品 A · 微信小程序架构（快速上线版）：</b>固定 Skill 一次运行的分层产出，从入口层到微信能力共五层，每层给出四个能力块并标注关键机制（code2session、服务端签名、内容检测等），可以直接拿去对齐开发分工。</div>
+        </div>
+    </section>
+
+    <!-- 02 成品B -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>成品 B · MAS 协同调度团：5 个智能体</h2>
+            <span class="en">Artifact B · Multi-Agent</span>
+        </div>
+
+        <div class="lead-box">
+            <p><strong>换个跑法：</strong>同一个「小程序架构」任务，不再由一个 Skill 一次吐完，而是交给<strong>「MAS 协同调度团」</strong>——一个编排总控带四个专职智能体，<strong>它们之间不是随便聊，而是按 SOP 协作</strong>：先拆解目标，再盘点工具，然后执行，最后逐条审核。</p>
+            <p><strong>产出先自报家门：</strong>团队结构图 + Agent 清单表，说明每个角色负责什么、在哪一步接手——这本身就是多智能体方案「可被检查」的部分。</p>
+        </div>
+
+        <div class="shot-card">
+            <img src="./assets/homework-13/mas-team.png" alt="MAS 协同调度团 · 5 个智能体结构图与 Agent 清单" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>成品 B · MAS 协同调度团：</b>上方是 5 个智能体的组织结构（周全之统领谢分晓、路通达、踏实之、秦明鉴），下方是 Agent 清单表：Agent ID、名字、职业与承担的工作逐项列明，并注明「按 SOP 协作」。</div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Agent ID</th><th>名字</th><th>职业</th><th>承担的工作</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>mas-team-lead</strong></td><td>周全之</td><td>编排总控</td><td>拆解复杂任务、调度成员、中转消息、汇编最终交付；本人不做专业产出</td></tr>
+                    <tr><td><strong>task-planner</strong></td><td>谢分晓</td><td>任务拆解师</td><td>澄清目标、按 MECE 拆子任务、分析依赖与关键路径、给出分工建议和优先级</td></tr>
+                    <tr><td><strong>tool-broker</strong></td><td>路通达</td><td>工具编排工程师</td><td>盘点本机技能 / MCP / 自动化 / 本机程序，做工具选型、设计执行路径与回退方案</td></tr>
+                    <tr><td><strong>task-executor</strong></td><td>踏实之</td><td>任务执行专员</td><td>按分工单和工具路径真正干活，产出文档、代码、数据或配置流程，并记录执行过程</td></tr>
+                    <tr><td><strong>quality-reviewer</strong></td><td>秦明鉴</td><td>质量审核员</td><td>逐条核对验收条件、识别缺陷与风险、检查合规边界，给出通过 / 有条件通过 / 驳回裁决</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 03 对比 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>固定 Skill 与多智能体：差别在哪</h2>
+            <span class="en">Skill vs MAS</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>对比维度</th><th>固定 Skill（成品 A）</th><th>MAS 协同调度团（成品 B）</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>谁在组织工作</strong></td><td>一份预先写好的 Skill 模板</td><td class="ok">编排总控 + 四名专职智能体</td></tr>
+                    <tr><td><strong>任务拆解</strong></td><td>模板里写死的固定分层</td><td class="ok">任务拆解师按 MECE 现场拆子任务、排依赖</td></tr>
+                    <tr><td><strong>工具使用</strong></td><td>沿 Skill 里指定的路径执行</td><td class="ok">工具编排工程师盘点技能 / MCP 后再选型，并准备回退方案</td></tr>
+                    <tr><td><strong>产出形态</strong></td><td>一张结构一致的五层架构图</td><td class="ok">团队结构 + 分工表 + 按分工单执行的过程记录</td></tr>
+                    <tr><td><strong>可复现性</strong></td><td class="ok">高：同一条提问，输出结构稳定</td><td class="warn">依赖拆解与调度质量，同一任务也可能走出不同路径</td></tr>
+                    <tr><td><strong>可检查性</strong></td><td>看产出本身对不对</td><td class="ok">还能看是谁拆的、谁执行的、谁审核的</td></tr>
+                    <tr><td><strong>成本与风险</strong></td><td class="ok">一次调用，快、便宜</td><td class="warn">多角色多轮协作，更慢更贵，且需要防「互相客套」</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 04 凭证 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>完成凭证</h2>
+            <span class="en">Evidence</span>
+        </div>
+
+        <div class="shot-card phone-shot">
+            <img src="./assets/homework-13/skill-assessment.jpg" alt="AIC2026 作业4 Skill 测评 · 平台得分 100/100" onclick="openLightbox(this.src)">
+            <div class="shot-cap"><b>凭证 · AIC2026 作业 4「Skill 测评」：</b>平台显示 <b>100 / 100</b>。两件成品各 20 分：成品 A 用固定 Skill 跑一次，产出微信小程序架构图；成品 B 交付同一任务在 MAS 协同调度团下的团队结构与分工记录。页面同时显示剩余提交时间与「提交自评」入口，自评 80 分 + 互评 20 分。</div>
+        </div>
+    </section>
+
+    <!-- 05 收获与边界 -->
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>收获与使用边界</h2>
+            <span class="en">Takeaways</span>
+        </div>
+
+        <div class="two-col" style="margin-bottom:24px;">
+            <div class="miti">
+                <h3>关于固定 Skill</h3>
+                <p><strong>Skill 把方法固定下来。</strong>同一句提问、同一套分层模板，输出结构稳定、能直接对齐分工，适合反复出现的标准化任务。</p>
+                <p><strong>它的上限就是模板的上限。</strong>模板里没写的维度（比如预算、人力、灰度策略），它不会自己补。</p>
+            </div>
+            <div class="miti">
+                <h3>关于多智能体</h3>
+                <p><strong>多智能体买的是过程，不是魔法。</strong>拆解、工具、执行、审核各有人负责，问题出在哪一步能被指出来，这比「一次吐完」更可检查。</p>
+                <p><strong>角色多了，协调成本也上来了。</strong>没有明确验收条件时，五个智能体很容易互相复述；SOP 与审核员才是让它收敛的关键。</p>
+            </div>
+        </div>
+
+        <div class="boundary">
+            <h3>这份测评不能说明什么</h3>
+            <ul>
+                <li>只跑了一个任务（小程序架构设计），<strong>不足以给两种方式下普遍结论</strong>，只反映这一次的组织效果。</li>
+                <li>架构图是<strong>方案草图</strong>，没有落到真实流量、成本与合规评审，不能当作可直接施工的设计文档。</li>
+                <li>平台 100 分包含 <strong>80 分自评 + 20 分互评</strong>，是课程内的评分，不等于外部独立评测。</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer>
+        第十三次作业 · Skill 测评<br>
+        AIC2026 作业平台 · 固定 Skill · MAS 协同调度团 · 2026-12-07
+    </footer>
+
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')">
+    <img src="" alt="放大预览">
+</div>
+
+<script>
+    function openLightbox(src) {
+        var box = document.getElementById('lightbox');
+        box.querySelector('img').src = src;
+        box.classList.add('on');
+    }
+</script>
+
+</body>
+</html>
