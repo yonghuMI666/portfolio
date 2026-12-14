@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人工智能基础（C）· AIC 学习训练台</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --bg: #070d18;
+        --bg-2: #0d1626;
+        --panel: rgba(255,255,255,0.045);
+        --panel-2: rgba(255,255,255,0.03);
+        --line: rgba(255,255,255,0.11);
+        --ink: #e9f1f8;
+        --muted: rgba(233,241,248,0.62);
+        --cyan: #38bdf8;
+        --amber: #fbbf24;
+        --violet: #c084fc;
+        --green: #34d399;
+        --red: #fb7185;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        background:
+            radial-gradient(1100px 550px at 85% -8%, rgba(56,189,248,0.13), transparent 62%),
+            radial-gradient(900px 480px at -8% 28%, rgba(192,132,252,0.10), transparent 62%),
+            linear-gradient(140deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        line-height: 1.8;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+        position: sticky; top: 0; z-index: 40;
+        backdrop-filter: blur(16px);
+        background: rgba(7,13,24,0.82);
+        border-bottom: 1px solid var(--line);
+    }
+    .topbar-in {
+        max-width: 1180px; margin: 0 auto; padding: 12px 28px;
+        display: flex; align-items: center; gap: 22px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; letter-spacing: .6px; font-size: 14.5px; }
+    .brand span { color: var(--cyan); }
+    .nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+    .nav a {
+        font-size: 12.5px; color: var(--muted); padding: 6px 11px; border-radius: 8px;
+        text-decoration: none; transition: .2s; letter-spacing: .3px;
+    }
+    .nav a:hover { color: var(--ink); background: rgba(56,189,248,.12); text-decoration: none; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 54px 28px 90px; }
+
+    header.hero { padding: 34px 0 46px; border-bottom: 1px solid var(--line); margin-bottom: 48px; }
+    .kicker { font-size: 11.5px; letter-spacing: 4.5px; color: var(--cyan); font-weight: 700; margin-bottom: 18px; }
+    h1 { font-size: 44px; font-weight: 900; line-height: 1.2; letter-spacing: .5px; margin-bottom: 18px; }
+    h1 em { font-style: normal; color: var(--cyan); }
+    .lede { font-size: 16.5px; color: var(--muted); max-width: 880px; margin-bottom: 24px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 9px; }
+    .facts span {
+        font-size: 12px; padding: 5px 13px; border-radius: 6px;
+        border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    }
+    .facts .hot { color: var(--violet); border-color: rgba(192,132,252,.4); background: rgba(192,132,252,.1); font-weight: 700; }
+
+    section { margin-bottom: 62px; scroll-margin-top: 78px; }
+    .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; flex-wrap: wrap; }
+    .sec-num { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 800; color: var(--cyan); letter-spacing: 2px; }
+    .sec-head h2 { font-size: 25px; font-weight: 800; letter-spacing: .4px; }
+    .sec-head .en { margin-left: auto; font-size: 11px; letter-spacing: 3px; color: rgba(233,241,248,.28); text-transform: uppercase; font-weight: 600; }
+
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .pad { padding: 24px 26px; }
+
+    /* 角色卡 */
+    .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .role { position: relative; padding: 24px 24px 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+    .role::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--c, var(--cyan)); }
+    .role .rt { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .role .avatar {
+        width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+        font-size: 17px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+    }
+    .role h3 { font-size: 18.5px; font-weight: 800; }
+    .role .tagline { font-size: 12px; letter-spacing: 1.6px; color: var(--c, var(--cyan)); font-weight: 700; margin-bottom: 12px; }
+    .role p { font-size: 13.4px; color: var(--muted); margin-bottom: 9px; }
+    .role p b { color: var(--ink); }
+    .role .kv { font-size: 12.6px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 11px; margin-top: 12px; }
+    .role .kv div { margin-bottom: 6px; }
+    .role .kv strong { color: var(--c, var(--cyan)); font-weight: 700; }
+
+    .prompt-box {
+        margin-top: 14px; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.07);
+        border-radius: 10px; padding: 13px 14px;
+    }
+    .prompt-box .plabel { font-size: 10.5px; letter-spacing: 2px; color: var(--c, var(--cyan)); font-weight: 700; margin-bottom: 7px; }
+    .prompt-box pre {
+        font-family: ui-monospace, Consolas, monospace; font-size: 11.6px; line-height: 1.7;
+        white-space: pre-wrap; word-break: break-word; color: #cfe1f0; max-height: 132px; overflow: auto;
+    }
+    .copy-btn {
+        margin-top: 9px; font-size: 11.5px; padding: 5px 12px; border-radius: 7px; cursor: pointer;
+        background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted);
+        transition: .2s; font-family: inherit;
+    }
+    .copy-btn:hover { color: var(--ink); border-color: var(--c, var(--cyan)); }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; background: rgba(255,255,255,.02); }
+    th, td { padding: 12px 15px; text-align: left; vertical-align: top; font-size: 13px; border-bottom: 1px solid var(--line); }
+    th { font-size: 11.5px; letter-spacing: 1px; color: var(--cyan); background: rgba(56,189,248,.06); font-weight: 700; white-space: nowrap; }
+    td { color: rgba(233,241,248,.78); line-height: 1.7; }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: #fff; }
+    .badge {
+        display: inline-block; font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+        border: 1px solid rgba(52,211,153,.4); color: var(--green); background: rgba(52,211,153,.08); white-space: nowrap;
+    }
+    .badge.todo { border-color: rgba(251,191,36,.4); color: var(--amber); background: rgba(251,191,36,.08); }
+
+    .note {
+        margin-bottom: 20px; padding: 18px 22px; border-radius: 12px;
+        background: linear-gradient(135deg, rgba(56,189,248,.09), rgba(255,255,255,.02));
+        border: 1px solid rgba(56,189,248,.24); font-size: 13.6px; color: rgba(233,241,248,.85);
+    }
+    .note b { color: var(--cyan); }
+
+    /* 知识地图 */
+    .map { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .map-card {
+        padding: 17px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line);
+        transition: .25s; cursor: default;
+    }
+    .map-card:hover { border-color: rgba(56,189,248,.45); transform: translateY(-3px); }
+    .map-card .mno { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--cyan); letter-spacing: 1.5px; }
+    .map-card h4 { font-size: 15.5px; margin: 5px 0 8px; font-weight: 800; }
+    .map-card .stars { font-size: 11.5px; color: var(--amber); letter-spacing: 2px; margin-bottom: 8px; }
+    .map-card .kw { font-size: 12px; color: var(--muted); line-height: 1.65; }
+
+    /* 考点速查 */
+    details.lec {
+        border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+        margin-bottom: 10px; overflow: hidden;
+    }
+    details.lec summary {
+        cursor: pointer; padding: 15px 20px; font-weight: 700; font-size: 14.5px;
+        list-style: none; display: flex; align-items: center; gap: 12px; transition: .2s;
+    }
+    details.lec summary::-webkit-details-marker { display: none; }
+    details.lec summary:hover { background: rgba(56,189,248,.06); }
+    details.lec summary .tag-l { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--cyan); letter-spacing: 1px; }
+    details.lec summary .arrow { margin-left: auto; font-size: 12px; color: var(--muted); transition: .2s; }
+    details.lec[open] summary .arrow { transform: rotate(90deg); }
+    details.lec .body { padding: 4px 20px 18px; border-top: 1px solid var(--line); }
+    details.lec .body ul { padding-left: 18px; margin: 10px 0 8px; }
+    details.lec .body li { font-size: 13.2px; color: rgba(233,241,248,.8); margin-bottom: 7px; }
+    details.lec .body li b { color: var(--ink); }
+    .pitfall {
+        margin-top: 10px; padding: 10px 14px; border-radius: 9px; font-size: 12.8px;
+        background: rgba(251,113,133,.07); border: 1px solid rgba(251,113,133,.28); color: #ffc9d3;
+    }
+    .pitfall b { color: #fecdd3; }
+
+    /* 测验 */
+    .quiz-shell { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+    .quiz-head {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        padding: 16px 22px; border-bottom: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(56,189,248,.08), transparent);
+    }
+    .quiz-head h3 { font-size: 16.5px; font-weight: 800; }
+    .quiz-head .meta { margin-left: auto; font-size: 12px; color: var(--muted); }
+    .quiz-body { padding: 24px 24px 26px; }
+    .q-tag { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .q-tag span {
+        font-size: 10.5px; letter-spacing: .8px; padding: 3px 9px; border-radius: 999px;
+        border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.03);
+    }
+    .q-tag span.lv { color: var(--amber); border-color: rgba(251,191,36,.32); }
+    .q-title { font-size: 16px; font-weight: 700; line-height: 1.85; margin-bottom: 18px; }
+    .q-title code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; background: rgba(0,0,0,.3); padding: 1px 7px; border-radius: 5px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+        text-align: left; padding: 13px 16px; border-radius: 10px; cursor: pointer;
+        background: rgba(255,255,255,.03); border: 1px solid var(--line); color: var(--ink);
+        font-size: 13.6px; font-family: inherit; line-height: 1.7; transition: .18s;
+        display: flex; gap: 12px; align-items: flex-start;
+    }
+    .opt .k {
+        flex: 0 0 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+        font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+    }
+    .opt:hover:not(:disabled) { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.07); }
+    .opt.right { border-color: rgba(52,211,153,.65); background: rgba(52,211,153,.10); }
+    .opt.wrong { border-color: rgba(251,113,133,.65); background: rgba(251,113,133,.10); }
+    .opt:disabled { cursor: default; }
+    .feedback {
+        margin-top: 16px; padding: 14px 16px; border-radius: 10px; font-size: 13px; line-height: 1.8;
+        background: rgba(0,0,0,.25); border: 1px solid var(--line); display: none;
+    }
+    .feedback.on { display: block; }
+    .feedback b { color: var(--cyan); }
+    .feedback .verdict { font-weight: 800; margin-right: 6px; }
+    .feedback .verdict.ok { color: var(--green); }
+    .feedback .verdict.no { color: var(--red); }
+    .quiz-foot { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+    .btn {
+        padding: 10px 22px; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 700;
+        font-family: inherit; border: 1px solid rgba(56,189,248,.45);
+        background: linear-gradient(90deg, rgba(56,189,248,.22), rgba(0,242,254,.10)); color: #d6f0ff;
+        transition: .22s;
+    }
+    .btn:hover { background: linear-gradient(90deg, #38bdf8, #22d3ee); color: #06222e; }
+    .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+    .btn.ghost:hover { color: var(--ink); border-color: var(--cyan); }
+    .btn[disabled] { opacity: .4; cursor: not-allowed; }
+    .progress-line { height: 5px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 18px; }
+    .progress-line i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #c084fc); transition: width .3s; }
+
+    /* 结果 */
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0 24px; }
+    .rs { padding: 16px 18px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); }
+    .rs .n { font-size: 30px; font-weight: 900; color: var(--cyan); line-height: 1.2; }
+    .rs .n small { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .rs .l { font-size: 11.5px; color: var(--muted); letter-spacing: .5px; }
+
+    .bars { display: grid; gap: 11px; margin: 8px 0 22px; }
+    .bar-row { display: grid; grid-template-columns: 110px 1fr 58px; gap: 12px; align-items: center; }
+    .bar-row .bl { font-size: 12.4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-row .bt { height: 8px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .bar-row .bt i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #34d399); }
+    .bar-row .bt i.low { background: linear-gradient(90deg, #fb7185, #fbbf24); }
+    .bar-row .bn { font-size: 11.8px; color: var(--muted); text-align: right; font-family: ui-monospace, Consolas, monospace; }
+
+    .rx-list { display: grid; gap: 12px; }
+    .rx { padding: 16px 18px; border-radius: 12px; background: rgba(192,132,252,.06); border: 1px solid rgba(192,132,252,.25); }
+    .rx h4 { font-size: 14.5px; margin-bottom: 6px; color: #e3ccff; }
+    .rx p { font-size: 12.8px; color: var(--muted); }
+    .rx .why { color: #ffc9d3; }
+
+    /* 计划 */
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .plan { padding: 22px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+    .plan h3 { font-size: 16px; margin-bottom: 6px; }
+    .plan .round { font-size: 11px; letter-spacing: 2px; color: var(--cyan); font-weight: 700; margin-bottom: 10px; }
+    .plan ul { list-style: none; display: grid; gap: 9px; }
+    .plan li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+    .plan input[type="checkbox"] { width: 16px; height: 16px; margin-top: 3px; accent-color: #38bdf8; flex: 0 0 auto; }
+    .plan li.done { color: rgba(233,241,248,.38); text-decoration: line-through; }
+
+    footer { border-top: 1px solid var(--line); padding-top: 34px; text-align: center; font-size: 12px; color: rgba(233,241,248,.32); line-height: 2; }
+
+    .toast {
+        position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 20px);
+        background: rgba(15,25,40,.96); border: 1px solid rgba(56,189,248,.4); color: #d6f0ff;
+        padding: 10px 20px; border-radius: 10px; font-size: 12.5px; opacity: 0; pointer-events: none;
+        transition: .3s; z-index: 90;
+    }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 760px) {
+        .wrap { padding: 34px 18px 70px; }
+        h1 { font-size: 31px; }
+        .lede { font-size: 15px; }
+        .sec-head .en { display: none; }
+        .nav { display: none; }
+        .bar-row { grid-template-columns: 84px 1fr 48px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-in">
+        <div class="brand">AIC <span>学习训练台</span></div>
+        <nav class="nav">
+            <a href="#team">三人导师团</a>
+            <a href="#match">能力匹配</a>
+            <a href="#map">知识地图</a>
+            <a href="#points">考点速查</a>
+            <a href="#quiz">实战测验</a>
+            <a href="#observer">观察员</a>
+            <a href="#plan">学习计划</a>
+        </nav>
+    </div>
+</div>
+
+<div class="wrap">
+
+    <header class="hero">
+        <div class="kicker">AIC TUTOR TEAM · 人工智能基础（C）</div>
+        <h1>三个人组成的导师团：<br><em>提取</em> · <em>考你</em> · <em>盯薄弱</em></h1>
+        <p class="lede">课程来自智慧树《人工智能通识基础（人文艺术）》。这个页面把「高效学网课」拆成三个专职角色：<strong>内容提取官</strong>把视频与课件压成结构化笔记，<strong>考官</strong>按考频出题并给解析，<strong>观察员</strong>根据你的答题记录定位薄弱环节、开出复习处方。中间是 10 个模块的知识地图、可折叠考点速查，以及一套可离线运行的 30 题诊断测验。</p>
+        <div class="facts">
+            <span class="hot">10 个模块 · 30 道题</span>
+            <span>资料来源：2026AIC 复习提纲</span>
+            <span>三智能体协同</span>
+            <span>本地记录 · 无需登录</span>
+            <span>2025–2026 学年</span>
+        </div>
+    </header>
+
+    <!-- 00 课程与资料 -->
+    <section id="course">
+        <div class="sec-head">
+            <span class="sec-num">00</span>
+            <h2>课程入口与资料底稿</h2>
+            <span class="en">Course &amp; Source</span>
+        </div>
+
+        <div class="grid-2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;">
+            <div class="card pad">
+                <p style="font-size:13.6px;color:var(--muted);">
+                    <b style="color:var(--ink);">课程：</b>人工智能通识基础（人文艺术），智慧树平台，面向人文艺术类本科生，无需编程基础。<br>
+                    <b style="color:var(--ink);">入口：</b><a href="https://wisdomh5.zhihuishu.com/course/index/1969245572731604992?courseId=1000128447&amp;mapVersion=0" target="_blank" rel="noopener">yourschool 课程页（智慧树）</a>
+                </p>
+                <p style="font-size:12.8px;color:var(--muted);margin-top:12px;">
+                    同类平台检索结果：智慧树上另有《人工智能基础》（理工 + 科学之美融合）、《人工智能艺术原理》等课程；国家高等教育智慧教育平台也收录了智慧树系列课程，可作为补充。
+                </p>
+            </div>
+            <div class="card pad">
+                <p style="font-size:13.6px;color:var(--muted);">
+                    <b style="color:var(--ink);">本次底稿：</b>《2026AIC复习提纲.docx》，按十二讲整理，约 2.7 万字，覆盖人工智能概述、搜索、机器学习、深度学习、大语言模型、图像生成、图像理解、文本生成、智能体、AI 伦理十个模块。
+                </p>
+                <p style="font-size:12.8px;color:var(--muted);margin-top:12px;">
+                    视频内容需要登录后播放，<strong>内容提取官</strong>负责把视频字幕 / 课件转录成笔记；若平台不提供字幕，可用录制 + 转写的方式补上，再把结果回填到本页的考点速查。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 01 三人导师团 -->
+    <section id="team">
+        <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>三人导师团：角色、交付物与系统提示词</h2>
+            <span class="en">Tutor Team</span>
+        </div>
+
+        <div class="note">
+            <b>分工原则：</b>三个人不重复劳动——提取官只负责「把内容变薄」，考官只负责「把内容变成问题」，观察员只负责「从答题结果里找漏洞」。每个角色的输入输出都能单独交接，所以你可以只用其中一个，也可以串成流水线。
+        </div>
+
+        <div class="roles">
+            <div class="role" style="--c:#38bdf8">
+                <div class="rt"><div class="avatar">📥</div><h3>内容提取官</h3></div>
+                <div class="tagline">EXTRACTOR · 把 40 分钟视频压成一页</div>
+                <p><b>任务：</b>看视频、读课件，输出「一讲一页」的结构化笔记，并标注时间戳与考频。</p>
+                <div class="kv">
+                    <div><strong>输入：</strong>课程视频 / 字幕 / PPT / 复习提纲</div>
+                    <div><strong>输出：</strong>3–5 条核心要点 · 术语表 · 易错点 · 时间戳索引</div>
+                    <div><strong>验收：</strong>不看视频也能复述这一讲的主线</div>
+                </div>
+                <div class="prompt-box">
+                    <div class="plabel">SYSTEM PROMPT</div>
+                    <pre id="p-extract">你是「内容提取官」，只做一件事：把网课视频/课件压缩成可复习的结构化笔记。
+规则：
+1) 输出固定四段：本讲主线（3 句内）、核心要点（3–5 条，每条不超过 40 字）、术语表（术语→一句话解释）、易错点（与相似概念的区别）。
+2) 每个要点标注视频时间戳或 PPT 页码，方便回看。
+3) 不评价、不扩展课程外内容；遇到讲师口误，标注「疑似口误」并给出正确说法。
+4) 最后给出「本讲 3 个必背判断句」，用于考官出题。</pre>
+                    <button class="copy-btn" data-copy="p-extract">复制提示词</button>
+                </div>
+            </div>
+
+            <div class="role" style="--c:#fbbf24">
+                <div class="rt"><div class="avatar">📝</div><h3>考官</h3></div>
+                <div class="tagline">EXAMINER · 按考频出题，先不给答案</div>
+                <p><b>任务：</b>把笔记变成分层题库：记忆题、理解题、计算题、场景判断题，并给每题写解析与对应考点。</p>
+                <div class="kv">
+                    <div><strong>输入：</strong>提取官产出的笔记 / 本页考点速查</div>
+                    <div><strong>输出：</strong>单选 + 判断 + 计算题，附答案、解析、难度标签</div>
+                    <div><strong>纪律：</strong>你答完之前不公布答案；答错要追问错因</div>
+                </div>
+                <div class="prompt-box">
+                    <div class="plabel">SYSTEM PROMPT</div>
+                    <pre id="p-exam">你是「考官」，负责用题目检验掌握程度，而不是讲解。
+规则：
+1) 每次只出 1 题，四选一或判断，覆盖记忆/理解/计算/场景四类，标注考频（高/中/低）。
+2) 我作答后再公布答案与解析；解析必须指出「错误选项为什么错」。
+3) 计算题（混淆矩阵、卷积输出尺寸）必须逐步展示公式代入过程。
+4) 连续答错同一考点两次，暂停出题，改为拆解该考点的最小前置知识，再重新出题。
+5) 一轮 10 题结束给出得分与考点分布，不夸大、不鼓励性灌水。</pre>
+                    <button class="copy-btn" data-copy="p-exam">复制提示词</button>
+                </div>
+            </div>
+
+            <div class="role" style="--c:#c084fc">
+                <div class="rt"><div class="avatar">🔍</div><h3>观察员</h3></div>
+                <div class="tagline">OBSERVER · 只盯漏洞，不负责安慰</div>
+                <p><b>任务：</b>读你的答题记录，按模块算正确率，归类错因（概念混淆 / 计算失误 / 场景误判），开复习处方。</p>
+                <div class="kv">
+                    <div><strong>输入：</strong>本页测验记录（可导出 JSON）</div>
+                    <div><strong>输出：</strong>薄弱模块排序 · 错因归类 · 3 天补救清单</div>
+                    <div><strong>判据：</strong>正确率低于 70% 即进入薄弱名单</div>
+                </div>
+                <div class="prompt-box">
+                    <div class="plabel">SYSTEM PROMPT</div>
+                    <pre id="p-observe">你是「观察员」，只根据答题数据说话，不猜测、不恭维。
+规则：
+1) 输入是答题记录 JSON（模块、题号、对错、题型）。按模块统计正确率并排序。
+2) 正确率 &lt; 70% 判为薄弱；60%–70% 为临界；同时看题型分布：计算题错多→练公式，场景题错多→补判断标准。
+3) 每个薄弱模块给出：错因假设（最多 2 条）、需要回看的具体知识点、3 道针对性练习建议。
+4) 输出「今天先做什么」的一件事，不要给长清单。
+5) 不评价努力程度，只评价证据。</pre>
+                    <button class="copy-btn" data-copy="p-observe">复制提示词</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 02 能力匹配 -->
+    <section id="match">
+        <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>现成技能 / MCP 的匹配结果</h2>
+            <span class="en">Capability Match</span>
+        </div>
+
+        <div class="note">
+            先检索了现有的学习类插件与内置能力，结论是：<b>没有专门的「刷题 / 背记」MCP</b>，最接近的是「全能音视频笔记」（提取）与「教学管理助理」（诊断）；出题环节由本页内置题库引擎承担，避免依赖未安装的插件。
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>角色</th><th>匹配到的能力</th><th>具体用途</th><th>状态</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>内容提取官</strong></td>
+                        <td>插件 <strong>all-in-one-media-notes</strong>（全能音视频笔记）<br>内置：浏览器、docx / pdf 解析、网页检索</td>
+                        <td>视频 / 音频转写 → 要点提炼 → 结构化笔记 → 关键帧截取；课件与提纲直接解析成文本</td>
+                        <td><span class="badge todo">建议安装</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>考官</strong></td>
+                        <td>本页<strong>内置题库引擎</strong>（30 题，含解析与考频）<br>插件 html-report-presentation（生成练习报告）<br>插件 teaching-management-assistant（试卷质量分析）</td>
+                        <td>按模块出题、即时判分、记录错题；需要正式报告时再调用 HTML 报告能力</td>
+                        <td><span class="badge">已可用</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>观察员</strong></td>
+                        <td>本页<strong>观察员面板</strong>（localStorage 统计）<br>插件 teaching-management-assistant（知识点诊断 / 成绩分析）</td>
+                        <td>按模块正确率排序、标出薄弱点、生成补救清单；数据可导出给外部模型复盘</td>
+                        <td><span class="badge">已可用</span> <span class="badge todo">安装后更强</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p style="font-size:12.6px;color:var(--muted);margin-top:14px;">说明：智慧树课程需要登录才能播放，自动化抓取可能违反平台条款；建议自己导出字幕或录屏后交给提取官，既合规也稳定。</p>
+    </section>
+
+    <!-- 03 知识地图 -->
+    <section id="map">
+        <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>十个模块的知识地图</h2>
+            <span class="en">Knowledge Map</span>
+        </div>
+
+        <div class="note">
+            认知主线一句话：<b>符号 → 学习 → 深度 → 基础模型 → 治理</b>。星号是考频权重，先学三星模块，二星模块只看易错点，一星模块考前扫一眼。
+        </div>
+
+        <div class="map" id="map-grid"></div>
+    </section>
+
+    <!-- 04 考点速查 -->
+    <section id="points">
+        <div class="sec-head">
+            <span class="sec-num">04</span>
+            <h2>考点速查（折叠）</h2>
+            <span class="en">Key Points</span>
+        </div>
+        <div id="points-list"></div>
+    </section>
+
+    <!-- 05 实战测验 -->
+    <section id="quiz">
+        <div class="sec-head">
+            <span class="sec-num">05</span>
+            <h2>实战测验 · 30 题</h2>
+            <span class="en">Diagnostic Test</span>
+        </div>
+
+        <div class="note">
+            一次做完约 25 分钟。每题提交后立即给解析；全部做完会生成模块正确率，并自动同步给下方的观察员面板。记录只存在你自己的浏览器里。
+        </div>
+
+        <div class="quiz-shell">
+            <div class="quiz-head">
+                <h3 id="q-head">准备开始</h3>
+                <span class="meta" id="q-meta">0 / 30</span>
+            </div>
+            <div class="quiz-body" id="quiz-body">
+                <div id="quiz-intro">
+                    <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">题目按模块顺序排列，覆盖记忆、理解、计算、场景四类。答错不要紧，观察员正是靠错题工作的。</p>
+                    <button class="btn" id="start-btn">开始测验</button>
+                </div>
+                <div id="quiz-run" style="display:none;">
+                    <div class="progress-line"><i id="q-progress"></i></div>
+                    <div class="q-tag" id="q-tags"></div>
+                    <div class="q-title" id="q-title"></div>
+                    <div class="opts" id="q-opts"></div>
+                    <div class="feedback" id="q-feedback"></div>
+                    <div class="quiz-foot">
+                        <button class="btn" id="next-btn" disabled>下一题</button>
+                        <button class="btn ghost" id="quit-btn">结束本轮</button>
+                    </div>
+                </div>
+                <div id="quiz-result" style="display:none;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 06 观察员 -->
+    <section id="observer">
+        <div class="sec-head">
+            <span class="sec-num">06</span>
+            <h2>观察员面板：你的薄弱环节</h2>
+            <span class="en">Weak-Point Radar</span>
+        </div>
+
+        <div id="observer-body">
+            <div class="note" style="background:rgba(255,255,255,.03);border-color:var(--line);">
+                还没有答题记录。完成上面的测验后，这里会自动出现模块正确率、薄弱环节和复习处方。
+            </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn ghost" id="export-btn">复制答题记录 JSON</button>
+            <button class="btn ghost" id="clear-btn">清空全部记录</button>
+        </div>
+    </section>
+
+    <!-- 07 学习计划 -->
+    <section id="plan">
+        <div class="sec-head">
+            <span class="sec-num">07</span>
+            <h2>三轮复习计划与分段位提问模板</h2>
+            <span class="en">Study Plan</span>
+        </div>
+
+        <div class="plan-grid">
+            <div class="plan">
+                <div class="round">ROUND 01 · 建框架</div>
+                <h3>通读，不求记住</h3>
+                <ul>
+                    <li><input type="checkbox" data-plan="r1a"><span>通读复习提纲，把十个模块的先后关系画成一条线</span></li>
+                    <li><input type="checkbox" data-plan="r1b"><span>每讲只看「易错点提醒」，标出没听过的词</span></li>
+                    <li><input type="checkbox" data-plan="r1c"><span>把不理解的术语丢给提取官做「一页纸解释」</span></li>
+                </ul>
+            </div>
+            <div class="plan">
+                <div class="round">ROUND 02 · 挑硬骨头</div>
+                <h3>三类句子重点理解</h3>
+                <ul>
+                    <li><input type="checkbox" data-plan="r2a"><span>看起来像废话的（如「可表达 ≠ 可训练」）</span></li>
+                    <li><input type="checkbox" data-plan="r2b"><span>反直觉的（如 1.3B InstructGPT 击败 175B GPT-3）</span></li>
+                    <li><input type="checkbox" data-plan="r2c"><span>容易混淆的（准确率 / 精确率 / 召回率）</span></li>
+                    <li><input type="checkbox" data-plan="r2d"><span>做完本页 30 题，看观察员报告</span></li>
+                </ul>
+            </div>
+            <div class="plan">
+                <div class="round">ROUND 03 · 输出</div>
+                <h3>合上书复述</h3>
+                <ul>
+                    <li><input type="checkbox" data-plan="r3a"><span>每个模块用 3 句话复述，卡住的地方重看</span></li>
+                    <li><input type="checkbox" data-plan="r3b"><span>给同学讲一遍「AI 演化史」，讲不顺就是没懂</span></li>
+                    <li><input type="checkbox" data-plan="r3c"><span>用「考官」提示词做一轮 10 题限时模拟</span></li>
+                    <li><input type="checkbox" data-plan="r3d"><span>把薄弱模块的处方清单逐条勾掉</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top:26px;">
+            <details class="lec">
+                <summary><span class="tag-l">模板</span>五个段位的提问模板（把 [概念] 换成任意知识点）<span class="arrow">▶</span></summary>
+                <div class="body">
+                    <ul>
+                        <li><b>段位一 · 从零建立认知：</b>我完全不理解 [概念] 是什么，请用生活中的类比从零解释，不要用专业术语，解释完问我一个最基础的问题检验我是否听懂。</li>
+                        <li><b>段位二 · 巩固理解：</b>我觉得自己懂 [概念]，但说不清楚。请先让我解释，再指出不准确之处；并告诉我 [概念] 和 [相近概念] 最本质的区别与快速判断方法。</li>
+                        <li><b>段位三 · 打通计算：</b>请给我一道 [概念] 的计算题，我算完逐步对答案，指出我最可能出错的地方，并把解题步骤固定成可套用的框架。</li>
+                        <li><b>段位四 · 迁移应用：</b>请给一个真实场景让我判断该不该用 [概念]；再给一个看起来适合其实不适合的反例，解释为什么。</li>
+                        <li><b>段位五 · 融会贯通：</b>针对 [概念] 出五道难度递增的题（理解 / 计算 / 场景），先不给答案；之后让我讲给你听，指出我遗漏的关键点。</li>
+                    </ul>
+                </div>
+            </details>
+        </div>
+    </section>
+
+    <footer>
+        AIC 学习训练台 · 人工智能基础（C）<br>
+        数据来源：2026AIC 复习提纲 · 智慧树课程 · 本地记录不上传
+    </footer>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+/* ---------- 模块数据 ---------- */
+var MODULES = [
+  {
+    id: 'm1', no: '01', name: '人工智能概述', lec: '第一讲', stars: 3,
+    keys: ['定义多元性', '图灵测试', '三大流派', '两次低谷', '数据偏差'],
+    points: [
+      'AI 没有统一定义，工程目标 / 能力对标 / 表现形式三种视角并存，定义多元本身就是特征。',
+      '图灵测试用「无法区分人机」的实验定义智能，是把智能问题工程化的起点。',
+      '符号主义写规则、联结主义学特征、行为主义靠交互，AlphaGo 融合了后两者。',
+      '发展史：1956 达特茅斯 → 两次高潮两次低谷 → 2012 AlexNet → 2022 ChatGPT。'
+    ],
+    pitfall: 'AGI 尚未实现，ChatGPT 是非常强的狭义 AI；「通过图灵测试」是争议说法，不等于具备真正智能。',
+    rx: '回看第一讲时间线，用「三派各自相信什么」和「两次低谷的原因」两条线各复述一遍。'
+  },
+  {
+    id: 'm2', no: '02', name: '搜索算法', lec: '第二讲', stars: 2,
+    keys: ['四把尺子', '状态空间四元组', 'BFS/DFS', 'A* 可采纳性', '启发函数'],
+    points: [
+      '评价搜索算法看完备性、最优性、时空复杂度、是否死循环。',
+      '状态空间是四元组 (S, O, S0, G)；解是操作算子序列，不是某个状态。',
+      'BFS 保证最短路径但费内存；DFS 省内存但不保证最优。',
+      'f(n)=g(n)+h(n)；h 不高估真实代价（可采纳）时 A* 保证最优；单调性强于可采纳。'
+    ],
+    pitfall: '把「可采纳」与「单调」混为一谈：单调一定可采纳，可采纳不一定单调；信息性更强通常计算更贵。',
+    rx: '把八数码四种 h 函数按信息性排序，并各举一个「为什么会低估 / 高估」的例子。'
+  },
+  {
+    id: 'm3', no: '03', name: '机器学习', lec: '第三讲', stars: 3,
+    keys: ['无免费午餐', '监督/无监督/强化', '过拟合', '正则化', '混淆矩阵'],
+    points: [
+      '机器学习三要素：数据、模型、学习算法；没有免费午餐，模型选型必须结合任务。',
+      '监督学习靠标签，无监督找结构，强化学习靠奖惩信号学策略。',
+      '经验风险 vs 期望风险的差距是过拟合根源；结构风险最小化用正则项惩罚复杂度。',
+      'ACC、Precision、Recall、F1 必须能手动算；类别不平衡时准确率会严重误导。'
+    ],
+    pitfall: 'FP 是误报（判正实际负），FN 是漏报（判负实际正），计算前先把混淆矩阵四个格子填对。',
+    rx: '重做提纲里的垃圾邮件与罕见病两个算例，要求不看答案算出 P / R / F1 并解释含义。'
+  },
+  {
+    id: 'm4', no: '04', name: '深度学习', lec: '第四讲', stars: 3,
+    keys: ['反向传播', '通用近似定理', 'CNN 参数共享', '输出尺寸', '梯度消失'],
+    points: [
+      '感知机 → 激活函数引入非线性 → 多层感知机；反向传播用链式法则逐层求梯度。',
+      '通用近似定理说明「能表达」，梯度消失 / 爆炸说明「难训练」，残差连接是工程解法。',
+      'CNN 靠局部连接 + 权值共享压缩参数，池化降采样并扩大感受野。',
+      '输出尺寸 = (输入 − 核 + 2×Padding) / Stride + 1，务必逐步代入。'
+    ],
+    pitfall: '算卷积尺寸时漏掉 Padding 或公式里的 +1；把「能表达任意函数」误认为「一定能训练好」。',
+    rx: '把 7×7、5×5、带 Padding 三个算例各手算一遍，再自己改一组参数验证公式。'
+  },
+  {
+    id: 'm5', no: '05', name: '大语言模型', lec: '第五讲', stars: 3,
+    keys: ['词嵌入', '涌现', 'Transformer', 'RLHF', 'RAG'],
+    points: [
+      'LLM 本质是建模词序列的概率分布，生成就是不断预测下一个词。',
+      '训练四阶段：预训练 → 有监督微调 SFT → 奖励模型 RM → RLHF。',
+      'Transformer 靠自注意力与多头注意力建模上下文，必须靠位置编码补顺序信息。',
+      '适配任务三条路：微调（风格术语）、RAG（最新私有知识）、提示词工程（低成本原型）。'
+    ],
+    pitfall: '把 LLM 当事实查询器——它建模的是语言概率，语气自信不代表内容正确；RAG 与微调不是二选一。',
+    rx: '画出四阶段训练流程图并标注每阶段的数据形态；再口述 RAG 与微调的取舍标准。'
+  },
+  {
+    id: 'm6', no: '06', name: '图像生成', lec: '第六 + 八讲', stars: 2,
+    keys: ['判别 vs 生成', 'GAN', '扩散模型', 'FID', 'CLIP'],
+    points: [
+      '判别式学 P(标签|数据)，生成式学 P(数据) 或 P(数据|提示)。',
+      'GAN 是生成器与判别器对抗；扩散模型是加噪与去噪两个互逆过程。',
+      'FID 衡量生成分布与真实分布的差距，越小越好，但不能代表单图美观或业务匹配。',
+      'CLIP 把文本与图像映射到同一语义空间，是文生图模型的文本理解器。'
+    ],
+    pitfall: 'GAN 里画图的是生成器，判别器只是裁判；扩散模型是从噪声采样新图，不是还原原图。',
+    rx: '用「加噪—去噪」讲清扩散模型，再对比 GAN 的训练不稳定与模式崩溃。'
+  },
+  {
+    id: 'm7', no: '07', name: '图像理解', lec: '第七讲', stars: 1,
+    keys: ['像素与通道', 'SIFT/HOG', 'CNN 特征', '分类/检测/分割'],
+    points: [
+      '灰度单通道 0–255，彩色 RGB 三通道；HSV 更贴近人眼，CMYK 用于印刷。',
+      '传统手工特征（SIFT、HOG）可解释但表达有限；CNN 自动学层次特征。',
+      '分类回答「是什么」，检测回答「在哪 + 是什么」，分割做到像素级。',
+      '特斯拉纯视觉方案是端到端 CNN 的典型应用，争议在极端天气鲁棒性。'
+    ],
+    pitfall: '把语义分割与实例分割混同：前者按类别标像素，后者还要区分同类不同个体。',
+    rx: '给三个需求（识别品种、数人数、抠人像）各选一个任务类型，并说明理由。'
+  },
+  {
+    id: 'm8', no: '08', name: '文本生成', lec: '第九讲', stars: 1,
+    keys: ['NLP 三阶段', '提示词四原则', 'CoT', 'Few-shot'],
+    points: [
+      'NLP 经历规则、统计、神经网络三阶段，LLM 是当前阶段。',
+      '提示词四原则：清晰明确、具体详细、提供示例、迭代优化。',
+      '思维链（CoT）让模型展示中间推理，提升数学与推理类任务表现。'
+    ],
+    pitfall: '以为 CoT 一定带来新能力——它更多是调用预训练中已有的推理模式。',
+    rx: '把一条模糊提问改写成含角色、约束、示例、格式的完整提示词，比较输出差异。'
+  },
+  {
+    id: 'm9', no: '09', name: '智能体', lec: '第十讲', stars: 2,
+    keys: ['六大组件', '单/多智能体', 'Embedding/Copilot/Agent', 'AGI'],
+    points: [
+      '智能体六组件：感知、决策、行动、记忆、规划、反思。',
+      '单智能体适合简单闭环；多智能体分工提升效率，但协调成本与错误传播是代价。',
+      '三种人机协作：Embedding（人主导）、Copilot（并行）、Agent（AI 自主），自主度递增。'
+    ],
+    pitfall: '智能体不是「更高级的聊天机器人」，核心差异是调用工具、执行多步任务并影响真实世界；数量多不等于更强。',
+    rx: '用六组件拆解「自动订机票」这个任务，标出哪一步最可能出错、如何反思补救。'
+  },
+  {
+    id: 'm10', no: '10', name: 'AI 伦理', lec: '第十二讲', stars: 3,
+    keys: ['透明/公正/责任', '风险分级', 'SHAP', '联邦学习', '柯林格里奇困境'],
+    points: [
+      '三大挑战：透明性（可解释）、公正性（算法偏见）、责任性（事故归属）。',
+      '治理范式：欧盟风险分级严格监管、美国行业自律、中国备案 + 动态监管、日本人机共生。',
+      '技术策略：SHAP / LIME 可解释、对抗训练提鲁棒、联邦学习 + 差分隐私保护数据。',
+      '柯林格里奇困境：技术早期难监管、成熟后难纠正，监管沙盒是折中方案。'
+    ],
+    pitfall: '伦理不是事后免责声明，而是 Ethics by Design；算法不会自动公平，必须主动设计公平性约束。',
+    rx: '选一个熟悉的 AI 产品，按透明、公正、责任三条各写一个真实风险与一条缓解措施。'
+  }
+];
+
+/* ---------- 题库 ---------- */
+var QUESTIONS = [
+  { m:'m1', lv:'记忆', q:'图灵测试在人工智能史上的核心意义是什么？', opts:['给出了智能的严格数学定义','用可操作的实验替代哲学争论来判定智能','证明了机器一定具有意识','是第一个通过考试的 AI 系统'], ans:1, exp:'图灵 1950 年绕开「智能是什么」的哲学争论，用「人能否通过对话区分人机」这一实验来定义智能，这是把智能问题工程化的起点。' },
+  { m:'m1', lv:'理解', q:'关于 AGI，下列判断正确的是？', opts:['ChatGPT 能写代码写文章，已经属于 AGI','AGI 指在任务覆盖度上接近通用即可','AGI 尚未实现，判断标准是能否跨情境迁移与持续学习','AGI 已经实现，只是算力不够'], ans:2, exp:'AGI 需要跨领域迁移、持续学习、稳定世界模型；ChatGPT 任务覆盖广但本质仍是狭义 AI。' },
+  { m:'m1', lv:'场景', q:'二战时统计返航飞机弹孔、主张加固「没有弹孔部位」的案例，说明的是？', opts:['幸存者偏差','过拟合','数据泄漏','对抗样本'], ans:0, exp:'只统计飞回来的飞机，样本本身就是「幸存者」，被击中要害的飞机回不来——这就是幸存者偏差，也是训练数据偏差的经典来源。' },
+
+  { m:'m2', lv:'记忆', q:'评价一个搜索算法时，通常不看下列哪一项？', opts:['完备性','最优性','是否使用启发函数','时间与空间复杂度'], ans:2, exp:'四把尺子是完备性、最优性、时空复杂度、是否陷入死循环；是否使用启发函数只是算法分类方式，不是评价指标。' },
+  { m:'m2', lv:'记忆', q:'状态空间四元组 (S, O, S0, G) 中，O 表示什么？', opts:['所有可能状态的集合','操作算子的集合','初始状态','目标状态描述'], ans:1, exp:'S 是状态集合，O 是操作算子集合（状态如何改变），S0 是初始状态，G 是目标状态描述；解是算子序列。' },
+  { m:'m2', lv:'理解', q:'A* 算法保证找到最优解的关键条件是？', opts:['启发函数 h(n) 越大越好','h(n) 不超过真实最优代价（可采纳）','必须使用 BFS 扩展','搜索树必须没有环'], ans:1, exp:'可采纳性 h(n) ≤ h*(n) 保证不会因高估而提前放弃正确路径，因此 A* 能找到最优解。' },
+  { m:'m2', lv:'理解', q:'关于单调性（一致性）与可采纳性的关系，正确的是？', opts:['可采纳一定单调','单调一定可采纳','两者完全等价','两者互不相关'], ans:1, exp:'单调性 h(ni) − h(nj) ≤ cost(ni,nj) 更强：满足单调必满足可采纳，反之不成立；单调还能避免重复扩展节点。' },
+
+  { m:'m3', lv:'计算', q:'某垃圾邮件模型：TP=30，FP=10，FN=20，TN=40。它的精确率、召回率与 F1 约为？', opts:['P=75%，R=60%，F1≈66.7%','P=60%，R=75%，F1≈66.7%','P=75%，R=50%，F1≈60%','P=50%，R=60%，F1≈54.5%'], ans:0, exp:'Precision=TP/(TP+FP)=30/40=75%；Recall=TP/(TP+FN)=30/50=60%；F1=2×0.75×0.60/(0.75+0.60)≈66.7%。' },
+  { m:'m3', lv:'场景', q:'罕见病筛查中模型把所有样本判为健康，ACC=99%、Recall=0。这说明？', opts:['模型效果很好，可以上线','类别不平衡时准确率会严重误导，应看召回率或 F1','应该改用回归模型','说明数据量还不够大'], ans:1, exp:'正例只占 1%，全判负例也能拿到 99% 准确率，但一个病人都没找出来——不平衡场景下必须看 Recall / F1。' },
+  { m:'m3', lv:'记忆', q:'「没有免费午餐」定理的核心结论是？', opts:['模型越大效果越好','不存在对所有问题都最优的学习算法','数据越多效果一定越好','深度学习一定优于传统方法'], ans:1, exp:'Wolpert 与 Macready 证明：算法优势都是针对特定问题结构的，模型选型必须结合任务、数据分布与约束。' },
+  { m:'m3', lv:'理解', q:'国王给将军的地图「精细到每片树叶」，结果将军迷路——这对应？', opts:['欠拟合','过拟合','数据泄漏','梯度消失'], ans:1, exp:'细节过多反而看不见大路，就是模型把训练数据里的噪声当规律：训练集表现好、泛化差，即过拟合。' },
+  { m:'m3', lv:'理解', q:'结构风险最小化的做法是？', opts:['只最小化训练集损失','在经验风险上加惩罚模型复杂度的正则项','增加训练轮数','扩大测试集比例'], ans:1, exp:'min 经验风险 + λJ(f)：用正则项惩罚复杂度，L1/L2、Dropout、提前停止都是它的实现。' },
+
+  { m:'m4', lv:'计算', q:'输入 7×7，卷积核 3×3，Stride=1，Padding=0，输出尺寸是？', opts:['3×3','5×5','7×7','4×4'], ans:1, exp:'(7−3+0)/1+1 = 5，输出 5×5；步长改为 2 时变 3×3。' },
+  { m:'m4', lv:'计算', q:'输入 5×5，卷积核 3×3，Padding=1，Stride=1，输出尺寸是？', opts:['3×3','4×4','5×5','7×7'], ans:2, exp:'(5−3+2×1)/1+1 = 5，Same Padding 保持尺寸不变；易错点是漏掉 Padding 或 +1。' },
+  { m:'m4', lv:'理解', q:'深层网络出现梯度消失的主要原因是？', opts:['学习率设得太小','链式求导中每层乘以小于 1 的激活导数，连乘后指数衰减','训练数据太少','池化层太多'], ans:1, exp:'Sigmoid 导数最大只有 0.25，多层连乘后浅层梯度接近 0；ReLU 正区间导数为 1，可缓解该问题。' },
+  { m:'m4', lv:'理解', q:'通用近似定理的正确理解是？', opts:['足够宽的单隐层网络可任意精度逼近连续函数，但不保证可训练','只要网络够深就一定能训练成功','神经网络可以精确表示任何函数且无需数据','它证明了深度学习不需要反向传播'], ans:0, exp:'定理说明「能表达」的能力上限；梯度消失 / 爆炸说明「能否训练」是另一回事，残差连接等是工程解法。' },
+
+  { m:'m5', lv:'记忆', q:'大语言模型的本质是？', opts:['在数据库中检索答案','建模词序列的概率分布，逐词预测下一个词','对文本做规则匹配','把问题翻译成 SQL 查询'], ans:1, exp:'LLM 建模 P(w1..wn) 并链式分解，生成就是不断算下一个词的概率——这也是幻觉的来源。' },
+  { m:'m5', lv:'记忆', q:'大模型从零到类似 ChatGPT 的训练顺序是？', opts:['预训练 → SFT → 奖励模型 → RLHF','SFT → 预训练 → RLHF → 奖励模型','RLHF → 预训练 → SFT → 奖励模型','预训练 → RLHF → SFT → 奖励模型'], ans:0, exp:'四阶段：海量无标注预训练出 Base Model → 指令微调 SFT → 训奖励模型 RM → 用 RLHF（PPO）对齐偏好。' },
+  { m:'m5', lv:'场景', q:'企业要让模型引用「本周最新的内部制度文档」，且不想重训模型，应优先选？', opts:['继续预训练','RAG 检索增强生成','把模型参数调大','换一个更大的基础模型'], ans:1, exp:'RAG 在生成前检索知识库拼进 prompt，解决知识时效性与幻觉，无需重新训练；风格术语特殊才考虑微调。' },
+  { m:'m5', lv:'理解', q:'Transformer 必须使用位置编码的原因是？', opts:['参数量太大','没有循环结构，自注意力本身无法感知词序','为了防止过拟合','为了压缩词表'], ans:1, exp:'Transformer 完全基于注意力、摒弃循环，模型本身不知道词的先后，位置编码补上顺序信息。' },
+
+  { m:'m6', lv:'理解', q:'GAN 中真正「画图」的是谁？', opts:['判别器','生成器','两者轮流画','损失函数'], ans:1, exp:'生成器造假样本，判别器只做真假裁判；训练不稳定与模式崩溃是 GAN 的主要工程问题。' },
+  { m:'m6', lv:'理解', q:'扩散模型的反向过程是？', opts:['给图像逐步加噪','从纯噪声逐步去噪采样出图像','把图像压缩成向量','用判别器挑出最真实的图'], ans:1, exp:'前向加噪、反向学去噪；Latent Diffusion 在潜在空间做扩散，才让 Stable Diffusion 能跑在消费级 GPU 上。' },
+  { m:'m6', lv:'理解', q:'FID 指标越小，说明？', opts:['生成图像的单张细节越准确','生成分布与真实分布越接近','模型参数量越小','文本提示词写得越好'], ans:1, exp:'FID 计算特征空间中的分布距离，越小越接近；但它只看分布，不代表单图美观或符合业务需求。' },
+
+  { m:'m7', lv:'场景', q:'要判断「画面里每个像素属于人、车还是背景」，应采用？', opts:['图像分类','目标检测','语义分割','图像描述'], ans:2, exp:'分类给整图类别，检测给边界框，分割做到像素级；区分同类个体时用实例分割。' },
+
+  { m:'m8', lv:'理解', q:'思维链（CoT）提示的主要作用是？', opts:['让模型输出更短','引导模型展示中间推理步骤，提升推理类任务表现','降低模型参数量','替代微调'], ans:1, exp:'「请一步步思考」促使模型展开推理过程；它更多是调用预训练中已有的推理模式，而非凭空产生新能力。' },
+
+  { m:'m9', lv:'记忆', q:'下列哪一项不属于 LLM 智能体的六大核心组件？', opts:['感知','记忆','反思','预训练'], ans:3, exp:'六组件是感知、决策、行动、记忆、规划、反思；预训练是模型训练阶段，不是智能体运行组件。' },
+  { m:'m9', lv:'理解', q:'Embedding → Copilot → Agent 三种人机协作模式，其变化规律是？', opts:['AI 自主度递增，工程难度递增','人类参与度递增','AI 参数量递减','任务复杂度递减'], ans:0, exp:'从小帮手到副驾驶再到代理人，AI 自主度逐级提升，协调与责任划分的工程难度也指数级上升。' },
+
+  { m:'m10', lv:'记忆', q:'欧盟 AI 法案的治理思路是？', opts:['按风险等级分级监管，高风险场景严格审查','完全交给行业自律','只监管开源模型','禁止一切人脸识别'], ans:0, exp:'EU AI Act 按禁止级 / 高风险 / 有限风险 / 最低风险分级，高风险需第三方审计，违规最高罚全球营收 7%。' },
+  { m:'m10', lv:'记忆', q:'多家医院在不共享原始病历的前提下联合训练模型，用的是？', opts:['联邦学习','迁移学习','强化学习','对抗训练'], ans:0, exp:'联邦学习只交换模型参数更新，不传输原始数据；差分隐私再叠加噪声保护，防止反推个体信息。' },
+  { m:'m10', lv:'理解', q:'柯林格里奇困境描述的是？', opts:['算法偏见无法消除','技术早期缺依据难监管、成熟后积重难返','算力增长不可持续','模型越大越难解释'], ans:1, exp:'技术后果难以早期预测：早期想管没依据，成熟后想管已难纠正；监管沙盒是折中方案。' }
+];
+
+/* ---------- 通用 ---------- */
+var LS_KEY = 'aic-tutor-v1';
+var LS_PLAN = 'aic-tutor-plan';
+
+function $(id) { return document.getElementById(id); }
+function loadStore() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || { sessions: [] }; }
+  catch (e) { return { sessions: [] }; }
+}
+function saveStore(s) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch (e) {}
+}
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  setTimeout(function () { t.classList.remove('on'); }, 1600);
+}
+function pct(c, t) { return t ? Math.round(c / t * 100) : 0; }
+
+/* ---------- 复制提示词 ---------- */
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var el = $(btn.getAttribute('data-copy'));
+    var text = el.innerText;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('提示词已复制'); },
+        function () { fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  });
+});
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('提示词已复制'); } catch (e) { toast('复制失败，请手动选择'); }
+  document.body.removeChild(ta);
+}
+
+/* ---------- 渲染知识地图 ---------- */
+(function renderMap() {
+  var box = $('map-grid');
+  MODULES.forEach(function (m) {
+    var d = document.createElement('div');
+    d.className = 'map-card';
+    d.innerHTML = '<div class="mno">' + m.no + ' · ' + m.lec + '</div>' +
+      '<h4>' + m.name + '</h4>' +
+      '<div class="stars">' + '★'.repeat(m.stars) + '☆'.repeat(3 - m.stars) + '</div>' +
+      '<div class="kw">' + m.keys.join(' · ') + '</div>';
+    box.appendChild(d);
+  });
+})();
+
+/* ---------- 渲染考点速查 ---------- */
+(function renderPoints() {
+  var box = $('points-list');
+  MODULES.forEach(function (m) {
+    var d = document.createElement('details');
+    d.className = 'lec';
+    d.innerHTML = '<summary><span class="tag-l">' + m.no + '</span>' + m.name +
+      ' <span style="font-size:11px;color:var(--muted);font-weight:400;">' + m.lec + '</span>' +
+      '<span class="arrow">▶</span></summary>' +
+      '<div class="body"><ul>' + m.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
+      '<div class="pitfall"><b>易错点：</b>' + m.pitfall + '</div></div>';
+    box.appendChild(d);
+  });
+})();
+
+/* ---------- 测验逻辑 ---------- */
+var quiz = { i: 0, answers: [], active: false };
+
+function startQuiz() {
+  quiz = { i: 0, answers: [], active: true };
+  $('quiz-intro').style.display = 'none';
+  $('quiz-result').style.display = 'none';
+  $('quiz-run').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = QUESTIONS[quiz.i];
+  var m = MODULES.filter(function (x) { return x.id === q.m; })[0];
+  $('q-head').textContent = '第 ' + (quiz.i + 1) + ' 题 / ' + QUESTIONS.length;
+  $('q-meta').textContent = quiz.i + ' / ' + QUESTIONS.length;
+  $('q-progress').style.width = (quiz.i / QUESTIONS.length * 100) + '%';
+
+  $('q-tags').innerHTML = '<span>' + m.name + '</span><span>' + m.lec + '</span><span class="lv">' + q.lv + '</span>';
+
+  $('q-title').innerHTML = q.q;
+
+  var opts = $('q-opts');
+  opts.innerHTML = '';
+  q.opts.forEach(function (text, idx) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">' + String.fromCharCode(65 + idx) + '</span><span>' + text + '</span>';
+    b.addEventListener('click', function () { choose(idx, b); });
+    opts.appendChild(b);
+  });
+
+  var fb = $('q-feedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+  $('next-btn').disabled = true;
+}
+
+function choose(idx, btn) {
+  if (quiz.answers.length > quiz.i) return;
+  var q = QUESTIONS[quiz.i];
+  var correct = idx === q.ans;
+  quiz.answers.push({ m: q.m, lv: q.lv, ok: correct });
+
+  var btns = $('q-opts').querySelectorAll('.opt');
+  btns.forEach(function (b, i) {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('right');
+    if (i === idx && !correct) b.classList.add('wrong');
+  });
+
+  var fb = $('q-feedback');
+  fb.className = 'feedback on';
+  fb.innerHTML = '<span class="verdict ' + (correct ? 'ok' : 'no') + '">' + (correct ? '回答正确' : '回答错误') + '</span>' +
+    '正确答案：<b>' + String.fromCharCode(65 + q.ans) + '. ' + q.opts[q.ans] + '</b><br>解析：' + q.exp;
+
+  $('next-btn').disabled = false;
+  $('next-btn').textContent = quiz.i === QUESTIONS.length - 1 ? '查看结果' : '下一题';
+}
+
+$('start-btn').addEventListener('click', startQuiz);
+
+$('next-btn').addEventListener('click', function () {
+  if (quiz.i < QUESTIONS.length - 1) {
+    quiz.i++;
+    renderQuestion();
+  } else {
+    finishQuiz(false);
+  }
+});
+
+$('quit-btn').addEventListener('click', function () {
+  if (quiz.answers.length === 0) {
+    $('quiz-run').style.display = 'none';
+    $('quiz-intro').style.display = 'block';
+    return;
+  }
+  finishQuiz(true);
+});
+
+function finishQuiz(early) {
+  quiz.active = false;
+  $('quiz-run').style.display = 'none';
+  $('quiz-result').style.display = 'block';
+
+  var total = quiz.answers.length;
+  var correct = quiz.answers.filter(function (a) { return a.ok; }).length;
+  var per = {};
+  MODULES.forEach(function (m) { per[m.id] = { c: 0, t: 0 }; });
+  quiz.answers.forEach(function (a) { per[a.m].c += a.ok ? 1 : 0; per[a.m].t++; });
+
+  var store = loadStore();
+  store.sessions.push({ at: Date.now(), total: total, correct: correct, per: per, early: early });
+  if (store.sessions.length > 10) store.sessions = store.sessions.slice(-10);
+  saveStore(store);
+  renderObserver();
+
+  var html = '';
+  html += '<h3 style="font-size:19px;margin-bottom:6px;">' + (early ? '本轮提前结束' : '本轮完成') + '</h3>';
+  html += '<p style="font-size:13px;color:var(--muted);">记录已保存到本机浏览器，观察员面板已更新。</p>';
+  html += '<div class="result-grid">' +
+    '<div class="rs"><div class="n">' + correct + '<small> / ' + total + '</small></div><div class="l">本轮答对</div></div>' +
+    '<div class="rs"><div class="n">' + pct(correct, total) + '<small>%</small></div><div class="l">正确率</div></div>' +
+    '<div class="rs"><div class="n">' + (total - correct) + '</div><div class="l">待复盘错题</div></div>' +
+    '</div>';
+
+  html += '<div class="bars">';
+  MODULES.forEach(function (m) {
+    var s = per[m.id];
+    if (!s.t) return;
+    var p = pct(s.c, s.t);
+    html += '<div class="bar-row"><div class="bl">' + m.name + '</div>' +
+      '<div class="bt"><i class="' + (p < 70 ? 'low' : '') + '" style="width:' + p + '%"></i></div>' +
+      '<div class="bn">' + s.c + '/' + s.t + '</div></div>';
+  });
+  html += '</div>';
+
+  var weak = MODULES.filter(function (m) { return per[m.id].t && pct(per[m.id].c, per[m.id].t) < 70; });
+  html += '<h4 style="font-size:15px;margin-bottom:10px;">观察员点评</h4>';
+  if (!weak.length) {
+    html += '<p style="font-size:13.4px;color:var(--muted);margin-bottom:16px;">本轮没有低于 70% 的模块，进入第二轮：做计算题与场景题限时模拟，重点看易错点而不是新知识。</p>';
+  } else {
+    html += '<div class="rx-list">';
+    weak.forEach(function (m) {
+      html += '<div class="rx"><h4>' + m.name + ' · 正确率 ' + pct(per[m.id].c, per[m.id].t) + '%</h4>' +
+        '<p class="why">薄弱信号：' + m.keys.slice(0, 2).join('、') + ' 相关题目出错。</p>' +
+        '<p>处方：' + m.rx + '</p></div>';
+    });
+    html += '</div>';
+  }
+  html += '<div class="quiz-foot" style="margin-top:18px;">' +
+    '<button class="btn" id="again-btn">再测一轮</button>' +
+    '<a class="btn ghost" href="#observer" style="text-decoration:none;">查看观察员面板</a></div>';
+
+  $('quiz-result').innerHTML = html;
+  $('again-btn').addEventListener('click', startQuiz);
+}
+
+/* ---------- 观察员 ---------- */
+function renderObserver() {
+  var store = loadStore();
+  var box = $('observer-body');
+  if (!store.sessions.length) {
+    box.innerHTML = '<div class="note" style="background:rgba(255,255,255,.03);border-color:var(--line);">' +
+      '还没有答题记录。完成上面的测验后，这里会自动出现模块正确率、薄弱环节和复习处方。</div>';
+    return;
+  }
+
+  var recent = store.sessions.slice(-3);
+  var agg = {};
+  MODULES.forEach(function (m) { agg[m.id] = { c: 0, t: 0 }; });
+  recent.forEach(function (s) {
+    Object.keys(s.per).forEach(function (k) {
+      if (agg[k]) { agg[k].c += s.per[k].c; agg[k].t += s.per[k].t; }
+    });
+  });
+
+  var last = store.sessions[store.sessions.length - 1];
+  var d = new Date(last.at);
+  var html = '<div class="note" style="margin-bottom:20px;">' +
+    '<b>最近 ' + recent.length + ' 轮</b>（最新：' + d.toLocaleString('zh-CN') + '，' +
+    last.correct + '/' + last.total + '）的模块表现。正确率低于 70% 进入薄弱名单。</div>';
+
+  html += '<div class="bars">';
+  MODULES.forEach(function (m) {
+    var s = agg[m.id];
+    if (!s.t) return;
+    var p = pct(s.c, s.t);
+    html += '<div class="bar-row"><div class="bl">' + m.name + '</div>' +
+      '<div class="bt"><i class="' + (p < 70 ? 'low' : '') + '" style="width:' + p + '%"></i></div>' +
+      '<div class="bn">' + p + '%</div></div>';
+  });
+  html += '</div>';
+
+  var weak = MODULES.filter(function (m) { return agg[m.id].t && pct(agg[m.id].c, agg[m.id].t) < 70; })
+    .sort(function (a, b) { return pct(agg[a.id].c, agg[a.id].t) - pct(agg[b.id].c, agg[b.id].t); });
+
+  html += '<h4 style="font-size:16px;margin:6px 0 12px;">薄弱环节与复习处方</h4>';
+  if (!weak.length) {
+    html += '<div class="rx"><h4>暂无明显薄弱模块</h4><p>所有已测模块均在 70% 以上。下一步：把三星模块的计算题与场景题各做 3 道，并尝试合书复述。</p></div>';
+  } else {
+    html += '<div class="rx-list">';
+    weak.forEach(function (m) {
+      var s = agg[m.id];
+      html += '<div class="rx"><h4>' + m.name + ' · ' + pct(s.c, s.t) + '%</h4>' +
+        '<p class="why">易错点：' + m.pitfall + '</p>' +
+        '<p>处方：' + m.rx + '</p></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<p style="font-size:12.6px;color:var(--muted);margin-top:16px;">把「复制答题记录 JSON」交给观察员提示词，可以进一步做错因归类与 3 天补救清单。</p>';
+
+  box.innerHTML = html;
+}
+
+$('export-btn').addEventListener('click', function () {
+  var store = loadStore();
+  if (!store.sessions.length) { toast('还没有答题记录'); return; }
+  var text = JSON.stringify(store.sessions[store.sessions.length - 1], null, 2);
+  fallbackCopy(text);
+});
+
+$('clear-btn').addEventListener('click', function () {
+  if (!confirm('确定清空全部答题记录与计划勾选吗？')) return;
+  try { localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_PLAN); } catch (e) {}
+  renderObserver();
+  document.querySelectorAll('[data-plan]').forEach(function (cb) { cb.checked = false; cb.closest('li').classList.remove('done'); });
+  toast('记录已清空');
+});
+
+/* ---------- 计划勾选 ---------- */
+(function initPlan() {
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(LS_PLAN)) || {}; } catch (e) {}
+  document.querySelectorAll('[data-plan]').forEach(function (cb) {
+    var key = cb.getAttribute('data-plan');
+    cb.checked = !!saved[key];
+    cb.closest('li').classList.toggle('done', cb.checked);
+    cb.addEventListener('change', function () {
+      saved[key] = cb.checked;
+      cb.closest('li').classList.toggle('done', cb.checked);
+      try { localStorage.setItem(LS_PLAN, JSON.stringify(saved)); } catch (e) {}
+    });
+  });
+})();
+
+renderObserver();
+</script>
+
+</body>
+</html>
