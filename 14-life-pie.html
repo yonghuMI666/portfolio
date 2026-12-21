@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18～108岁 生命时间分配饼图</title>
+  <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #eef2f7 100%);
+      color: #2d3748;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(45, 55, 72, 0.1);
+      padding: 40px 36px;
+    }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 10px;
+    }
+    header p { font-size: 14px; color: #718096; }
+
+    .ai-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin: 0 0 28px;
+    }
+    .ai-card .badge {
+      flex-shrink: 0;
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .ai-card .info { flex: 1; }
+    .ai-card .info .t { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .ai-card .info .s { font-size: 13px; opacity: 0.9; }
+    .ai-card .hours { font-size: 26px; font-weight: 700; white-space: nowrap; }
+    .ai-card .hours small { font-size: 13px; font-weight: 400; opacity: 0.9; }
+
+    .chart-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0 30px;
+    }
+    #pie { width: 100%; }
+    .legend-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .legend-table th, .legend-table td {
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 15px;
+      border-bottom: 1px solid #edf2f7;
+    }
+    .legend-table th { color: #718096; font-weight: 500; font-size: 13px; }
+    .legend-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .dot {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border-radius: 4px;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    .bar { height: 8px; border-radius: 4px; background: #edf2f7; overflow: hidden; margin-top: 6px; }
+    .bar > span { display: block; height: 100%; border-radius: 4px; }
+    tr.ai-row { background: #f7f5ff; }
+    tr.ai-row td { border-bottom: none; }
+    .tag {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 11px;
+      color: #764ba2;
+      background: #ece9fb;
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    footer { text-align: center; margin-top: 30px; font-size: 12px; color: #a0aec0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>18～108岁 · 生命时间分配饼图</h1>
+      <p>合计 90 年（18–108 岁），按日常时间比例估算</p>
+    </header>
+
+    <div class="ai-card">
+      <div class="badge">🤖</div>
+      <div class="info">
+        <div class="t">待完成：人工智能学习</div>
+        <div class="s">额外计划投入的学习时长，已计入下方饼图</div>
+      </div>
+      <div class="hours">21 <small>小时</small></div>
+    </div>
+
+    <div class="chart-wrap">
+      <div id="pie"></div>
+    </div>
+
+    <table class="legend-table">
+      <thead>
+        <tr>
+          <th>项目</th>
+          <th class="num">占比</th>
+          <th class="num">时长</th>
+        </tr>
+      </thead>
+      <tbody id="legend-body"></tbody>
+    </table>
+
+    <footer>数据为示例估算，仅供时间分配参考；21 小时 AI 学习在 90 年生命周期中占比约 0.003%，饼图中以极细扇区标示</footer>
+  </div>
+
+  <script src="https://fastly.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    const data = [
+      { label: "睡眠",               years: 29.7,   pct: 33,    color: "#5B8DEF" },
+      { label: "工作 / 学业",         years: 18.0,  pct: 20,    color: "#F6A609" },
+      { label: "休闲娱乐",           years: 13.5,  pct: 15,    color: "#F56565" },
+      { label: "吃饭洗漱日常琐事",   years: 9.0,   pct: 10,    color: "#48BB78" },
+      { label: "陪伴家人亲友爱人",     years: 7.2,   pct: 8,     color: "#9F7AEA" },
+      { label: "运动锻炼",           years: 4.5,   pct: 5,     color: "#38B2AC" },
+      { label: "阅读自我提升思考",     years: 4.5,   pct: 5,     color: "#ED8936" },
+      { label: "其他杂事等待",         years: 3.6,   pct: 4,     color: "#A0AEC0" },
+      { label: "人工智能学习",         years: 0.0024, hours: 21, pct: 0.0027, color: "#764BA2", isAi: true }
+    ];
+
+    const tbody = document.getElementById("legend-body");
+    data.forEach(d => {
+      const tr = document.createElement("tr");
+      if (d.isAi) tr.className = "ai-row";
+      const timeText = d.hours != null ? d.hours + " 小时" : d.years + " 年";
+      const pctText = d.isAi ? d.pct.toFixed(3) + "%" : d.pct + "%";
+      const labelHtml = d.isAi
+        ? '<span class="dot" style="background:' + d.color + '"></span>' + d.label + '<span class="tag">待完成</span>'
+        : '<span class="dot" style="background:' + d.color + '"></span>' + d.label;
+      tr.innerHTML =
+        '<td>' + labelHtml +
+        '<div class="bar"><span style="width:' + Math.max(d.pct, 0.4) + '%;background:' + d.color + '"></span></div></td>' +
+        '<td class="num">' + pctText + '</td>' +
+        '<td class="num">' + timeText + '</td>';
+      tbody.appendChild(tr);
+    });
+
+    // Mermaid 饼图（AI 学习折算为年）
+    const mermaidLabels = data.map(d => '"' + d.label + '" : ' + d.years).join("\n    ");
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      themeVariables: { fontSize: "14px", fontFamily: "Noto Sans SC, sans-serif" },
+      pie: { useWidth: true }
+    });
+    mermaid.render("pie-chart", "pie title 18～108岁（90年）生命时间分配\n    " + mermaidLabels)
+      .then(res => { document.getElementById("pie").innerHTML = res.svg; })
+      .catch(err => console.error(err));
+  </script>
+</body>
+</html>
