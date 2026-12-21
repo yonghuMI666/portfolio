@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>童画 AI 短视频 · 作品 15</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+        --bg: #0b1220;
+        --bg-2: #111d2e;
+        --panel: rgba(255,255,255,0.05);
+        --line: rgba(255,255,255,0.13);
+        --accent: #fbbf24;
+        --accent-2: #c084fc;
+        --ink: #edf3f8;
+        --muted: rgba(237,243,248,0.66);
+    }
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+        background:
+            radial-gradient(1000px 500px at 85% -10%, rgba(251,191,36,0.10), transparent 60%),
+            radial-gradient(900px 500px at -10% 35%, rgba(192,132,252,0.09), transparent 60%),
+            linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+        color: var(--ink);
+        line-height: 1.78;
+        min-height: 100vh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 52px 36px 84px; }
+
+    .back {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 20px; border-radius: 999px; text-decoration: none;
+        border: 1px solid var(--line); background: var(--panel);
+        color: var(--muted); font-size: 13.5px; transition: .25s;
+    }
+    .back:hover { color: var(--ink); border-color: var(--accent); background: rgba(251,191,36,.10); }
+
+    header { padding: 46px 0 44px; border-bottom: 1px solid var(--line); margin-bottom: 44px; }
+    .kicker { font-size: 12px; letter-spacing: 5px; color: var(--accent); font-weight: 700; margin-bottom: 18px; }
+    h1 { font-size: 48px; font-weight: 900; letter-spacing: 1px; line-height: 1.18; margin-bottom: 18px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede { font-size: 17px; color: var(--muted); max-width: 760px; margin-bottom: 22px; }
+    .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .facts span {
+        font-size: 12.5px; padding: 6px 15px; border-radius: 6px;
+        background: var(--panel); border: 1px solid var(--line); color: var(--muted);
+        letter-spacing: .4px;
+    }
+    .facts .hot { color: var(--accent); border-color: rgba(251,191,36,.4); background: rgba(251,191,36,.10); font-weight: 700; }
+
+    .player-card {
+        border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+        background: var(--panel); margin-bottom: 42px;
+        box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    }
+    .video-stage { background: #05070b; display: flex; justify-content: center; }
+    .video-stage video {
+        display: block; width: 100%; max-width: 900px; aspect-ratio: 720 / 544;
+        background: #000; object-fit: contain;
+    }
+    .player-bar {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 16px 20px; border-top: 1px solid var(--line);
+        background: linear-gradient(90deg, rgba(251,191,36,.07), transparent 60%);
+    }
+    .btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer;
+        background: rgba(255,255,255,.06); border: 1px solid var(--line);
+        color: var(--ink); text-decoration: none; transition: .2s; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(251,191,36,.10); }
+    .player-bar .spacer { flex: 1; }
+    .player-bar .hint { font-size: 12px; color: rgba(237,243,248,.42); letter-spacing: .5px; }
+
+    section { margin-bottom: 52px; }
+    .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; }
+    .sec-num { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: var(--accent); font-family: ui-monospace, Consolas, monospace; }
+    .sec-head h2 { font-size: 25px; font-weight: 800; letter-spacing: .5px; }
+    .sec-head .en { font-size: 12px; letter-spacing: 3px; color: rgba(237,243,248,.3); text-transform: uppercase; margin-left: auto; font-weight: 600; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .mini { padding: 20px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+    .mini .ico { font-size: 24px; margin-bottom: 8px; }
+    .mini h4 { font-size: 14.5px; color: var(--accent); margin-bottom: 6px; }
+    .mini p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+    .table-wrap { border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,.025); }
+    th, td { padding: 13px 18px; text-align: left; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+    th { width: 160px; color: var(--accent); font-weight: 700; font-size: 12.5px; letter-spacing: 1px; background: rgba(251,191,36,.05); }
+    td { color: rgba(237,243,248,.8); }
+    tr:last-child th, tr:last-child td { border-bottom: none; }
+
+    .note {
+        padding: 20px 24px; border-radius: 12px; font-size: 13.5px; color: var(--muted);
+        background: linear-gradient(135deg, rgba(192,132,252,.09), rgba(255,255,255,.025));
+        border: 1px solid rgba(192,132,252,.25);
+    }
+    .note strong { color: var(--accent-2); }
+
+    footer { text-align: center; margin-top: 60px; font-size: 12.5px; color: rgba(237,243,248,.35); letter-spacing: 1px; line-height: 2; }
+    footer a { color: rgba(251,191,36,.7); text-decoration: none; }
+
+    @media (max-width: 640px) {
+        .wrap { padding: 34px 18px 60px; }
+        h1 { font-size: 32px; }
+        .lede { font-size: 15px; }
+        .sec-head .en { display: none; }
+        th { width: 110px; padding: 11px 12px; }
+        td { padding: 11px 12px; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+    <a class="back" href="./index.html">← 返回作品集</a>
+
+    <header>
+        <div class="kicker">作品 15 · AI 视频</div>
+        <h1>童画 · <em>15 秒</em> AI 短视频</h1>
+        <p class="lede">镜头俯拍桌面，四张儿童蜡笔画静静铺开：紫色涂鸦、蓝天粉花、蓝绿圆圈，还有小鱼和机器人的简笔画。15 秒里，色彩在画面中慢慢流动、变化。</p>
+        <div class="facts">
+            <span class="hot">作品 15</span>
+            <span>时长 15.1 秒</span>
+            <span>分辨率 720 × 544</span>
+            <span>24 fps</span>
+            <span>豆包 AI 生成</span>
+        </div>
+    </header>
+
+    <div class="player-card">
+        <div class="video-stage">
+            <video id="player" src="./videos/crayon-drawings.mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+        </div>
+        <div class="player-bar">
+            <button class="btn" id="toggleBtn" type="button">⏸ 暂停</button>
+            <button class="btn" id="replayBtn" type="button">↻ 重播</button>
+            <button class="btn" id="muteBtn" type="button">🔊 取消静音</button>
+            <span class="spacer"></span>
+            <a class="btn" href="./videos/crayon-drawings.mp4" download="童画AI短视频.mp4">⬇ 下载视频</a>
+            <span class="hint">720×544 · 15.1s · MP4</span>
+        </div>
+    </div>
+
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">01</span>
+            <h2>画面里有什么</h2>
+            <span class="en">What's in the frame</span>
+        </div>
+        <div class="grid-4">
+            <div class="mini">
+                <div class="ico">🟣</div>
+                <h4>紫色涂鸦</h4>
+                <p>画面左上是一幅紫色蜡笔涂鸦，像稚嫩的手写字母与线条，笔触粗重、充满童趣。</p>
+            </div>
+            <div class="mini">
+                <div class="ico">🌸</div>
+                <h4>蓝天 · 粉花 · 绿地</h4>
+                <p>右上是一片蓝色天空，粉色花朵与绿色草地组成孩子眼中的春天风景。</p>
+            </div>
+            <div class="mini">
+                <div class="ico">🌀</div>
+                <h4>蓝绿同心圆</h4>
+                <p>左下是蓝绿色的同心圆与圆圈图案，像水面涟漪，也像孩子随手画下的旋涡。</p>
+            </div>
+            <div class="mini">
+                <div class="ico">🤖</div>
+                <h4>小鱼与机器人</h4>
+                <p>右下角散落着小鱼、方块和机器人等简笔画，是整幅画里最热闹的小角落。</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">02</span>
+            <h2>动态变化</h2>
+            <span class="en">Motion &amp; Rhythm</span>
+        </div>
+        <div class="note">
+            固定俯拍机位下，四张画的位置保持不变，<strong>色彩与细节随播放推进逐渐变化</strong>：紫色涂鸦越来越深、蓝天区域更饱和、粉色花朵更亮。画面右上角带有「<strong>豆包 AI</strong>」水印，整体是一段由 AI 生成的 15 秒动态短视频。
+        </div>
+    </section>
+
+    <section>
+        <div class="sec-head">
+            <span class="sec-num">03</span>
+            <h2>视频参数</h2>
+            <span class="en">Specifications</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <tr><th>作品名称</th><td>童画 · 15 秒 AI 短视频</td></tr>
+                <tr><th>时长</th><td>15.1 秒</td></tr>
+                <tr><th>分辨率</th><td>720 × 544</td></tr>
+                <tr><th>帧率</th><td>24 帧 / 秒</td></tr>
+                <tr><th>编码格式</th><td>H.264 / MP4</td></tr>
+                <tr><th>文件大小</th><td>约 1.62 MB</td></tr>
+                <tr><th>生成工具</th><td>豆包 AI</td></tr>
+                <tr><th>视频来源</th><td>李欣彤分享</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        人工智能课程学习成果展示 · 作品 15<br>
+        <a href="./index.html">返回作品集首页</a>
+    </footer>
+
+</div>
+<script>
+    const player = document.getElementById('player');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const muteBtn = document.getElementById('muteBtn');
+
+    function syncToggle() {
+        toggleBtn.textContent = player.paused ? '▶ 播放' : '⏸ 暂停';
+    }
+    function syncMute() {
+        muteBtn.textContent = player.muted ? '🔊 取消静音' : '🔇 静音';
+    }
+    toggleBtn.addEventListener('click', () => {
+        if (player.paused) { player.play(); } else { player.pause(); }
+    });
+    replayBtn.addEventListener('click', () => {
+        player.currentTime = 0;
+        player.play();
+    });
+    muteBtn.addEventListener('click', () => {
+        player.muted = !player.muted;
+    });
+    player.addEventListener('play', syncToggle);
+    player.addEventListener('pause', syncToggle);
+    player.addEventListener('volumechange', syncMute);
+    syncToggle();
+    syncMute();
+</script>
+</body>
+</html>
